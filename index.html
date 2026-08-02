@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sai Hruday Reddy Nara — Neuro-AI, LLM Systems, Computational Biology</title>
+<meta name="description" content="Incoming CMU School of Computer Science. Published ML researcher (IEEE, Elsevier). I build systems where a low-dimensional signal steers a large model — affective adapters, brain-encoder-scored interfaces, patient-specific cardiac twins.">
+<meta name="author" content="Sai Hruday Reddy Nara">
+<meta property="og:title" content="Sai Hruday Reddy Nara">
+<meta property="og:description" content="Neuro-AI · LLM systems · computational biology. Incoming CMU SCS '30.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080a; --bg-2:#0e0e11; --panel:#131317; --panel-2:#191920;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+  --ink:#f2f2f4; --ink-2:#a8a8b3; --ink-3:#6e6e7a;
+  --cy:#4de3d0; --vi:#8b7cf6; --am:#f5b544; --rs:#f2686f;
+  --glow:rgba(77,227,208,.12);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --max:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  line-height:1.6;font-size:16px;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--cy);color:#08080a}
+
+/* ---------- nav ---------- */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(8,8,10,.72);border-bottom:1px solid transparent;
+  transition:border-color .3s,background .3s;
+}
+nav.stuck{border-bottom-color:var(--line);background:rgba(8,8,10,.9)}
+.nav-in{max-width:var(--max);margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:22px}
+.brand{font-family:var(--mono);font-size:.82rem;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.brand .dot{color:var(--cy)}
+.nav-links{margin-left:auto;display:flex;gap:22px}
+.nav-links a{
+  font-size:.82rem;color:var(--ink-3);position:relative;padding:2px 0;
+  transition:color .2s;white-space:nowrap;
+}
+.nav-links a:hover,.nav-links a.on{color:var(--ink)}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;
+  background:var(--cy);transform:scaleX(0);transform-origin:left;transition:transform .25s;
+}
+.nav-links a.on::after,.nav-links a:hover::after{transform:scaleX(1)}
+@media(max-width:760px){.nav-links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden}
+#field{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 55% at 50% 45%,transparent 20%,var(--bg) 88%);
+}
+.hero-in{position:relative;z-index:2;max-width:var(--max);margin:0 auto;padding:120px 22px 70px;width:100%}
+.eyebrow{
+  font-family:var(--mono);font-size:.74rem;color:var(--cy);letter-spacing:.14em;
+  text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:9px;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--cy);display:block}
+h1{
+  font-size:clamp(2.5rem,8.2vw,5rem);font-weight:700;line-height:1.02;
+  letter-spacing:-.035em;margin-bottom:22px;
+}
+h1 .grad{
+  background:linear-gradient(105deg,var(--ink) 12%,var(--cy) 48%,var(--vi) 82%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.lede{font-size:clamp(1.02rem,2.4vw,1.28rem);color:var(--ink-2);max-width:640px;margin-bottom:16px;font-weight:300}
+.lede b{color:var(--ink);font-weight:500}
+.sub{font-size:.94rem;color:var(--ink-3);max-width:600px;margin-bottom:34px}
+.cta{display:flex;flex-wrap:wrap;gap:11px;margin-bottom:44px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:9px;
+  font-size:.88rem;font-weight:500;border:1px solid var(--line-2);
+  transition:all .2s;background:var(--panel);
+}
+.btn:hover{border-color:var(--cy);background:var(--panel-2);transform:translateY(-1px)}
+.btn.pri{background:var(--cy);color:#08080a;border-color:var(--cy);font-weight:600}
+.btn.pri:hover{background:#6ef0de;box-shadow:0 8px 28px var(--glow)}
+.stats{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);padding-top:22px}
+.stat{padding-right:34px;margin-right:34px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none;margin-right:0;padding-right:0}
+.stat .n{font-size:1.7rem;font-weight:600;font-family:var(--mono);letter-spacing:-.02em;line-height:1}
+.stat .n.c1{color:var(--cy)}.stat .n.c2{color:var(--vi)}.stat .n.c3{color:var(--am)}
+.stat .l{font-size:.68rem;color:var(--ink-3);text-transform:uppercase;letter-spacing:.09em;margin-top:7px}
+@media(max-width:620px){
+  .stat{padding-right:20px;margin-right:20px;margin-bottom:16px}
+  .stat .n{font-size:1.35rem}
+}
+.scroll-hint{
+  position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:2;
+  font-family:var(--mono);font-size:.66rem;color:var(--ink-3);letter-spacing:.12em;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+}
+.scroll-hint span{width:1px;height:26px;background:linear-gradient(var(--ink-3),transparent);animation:drop 2s infinite}
+@keyframes drop{0%{opacity:0;transform:scaleY(.3)}50%{opacity:1}100%{opacity:0;transform:scaleY(1)}}
+@media(max-height:700px){.scroll-hint{display:none}}
+
+/* ---------- sections ---------- */
+section{max-width:var(--max);margin:0 auto;padding:88px 22px;position:relative}
+.sec-head{margin-bottom:38px}
+.sec-num{font-family:var(--mono);font-size:.72rem;color:var(--cy);letter-spacing:.14em;margin-bottom:9px}
+h2{font-size:clamp(1.7rem,4.2vw,2.5rem);font-weight:600;letter-spacing:-.028em;line-height:1.12}
+.sec-sub{color:var(--ink-3);font-size:.94rem;margin-top:11px;max-width:620px}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:22px;transition:border-color .25s,transform .25s,background .25s;position:relative;overflow:hidden;
+}
+.card:hover{border-color:var(--line-2);background:var(--panel-2)}
+.card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cy),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.card:hover::before{opacity:.65}
+
+/* publications */
+.pub{margin-bottom:14px}
+.pub-venue{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--cy);margin-bottom:9px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+}
+.tagpill{
+  font-family:var(--mono);font-size:.62rem;padding:2px 8px;border-radius:4px;
+  border:1px solid var(--line-2);color:var(--ink-3);letter-spacing:.05em;text-transform:none;
+}
+.pub h3{font-size:1.06rem;font-weight:600;line-height:1.35;margin-bottom:9px;letter-spacing:-.01em}
+.authors{font-size:.82rem;color:var(--ink-3);margin-bottom:12px;line-height:1.55}
+.authors b{color:var(--cy);font-weight:600}
+.pub p.body{font-size:.9rem;color:var(--ink-2);margin-bottom:12px}
+.pub p.body b{color:var(--ink);font-weight:500}
+.mine{
+  border-left:2px solid var(--vi);padding:9px 0 9px 13px;margin:13px 0;
+  font-size:.87rem;color:var(--ink-2);background:linear-gradient(90deg,rgba(139,124,246,.06),transparent);
+}
+.mine .lab{
+  font-family:var(--mono);font-size:.64rem;color:var(--vi);letter-spacing:.11em;
+  text-transform:uppercase;display:block;margin-bottom:5px;
+}
+.links{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.lnk{
+  font-family:var(--mono);font-size:.73rem;color:var(--ink-2);padding:5px 11px;
+  border:1px solid var(--line);border-radius:6px;transition:all .2s;
+}
+.lnk:hover{color:var(--cy);border-color:var(--cy);background:rgba(77,227,208,.06)}
+
+/* timeline */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line-2)}
+.tl-item{position:relative;margin-bottom:34px}
+.tl-item:last-child{margin-bottom:0}
+.tl-item::before{
+  content:"";position:absolute;left:-25px;top:7px;width:11px;height:11px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--cy);
+}
+.tl-item.alt::before{border-color:var(--vi)}
+.role{font-size:1.06rem;font-weight:600;letter-spacing:-.01em}
+.org{font-size:.88rem;color:var(--cy);margin:3px 0 2px}
+.tl-item.alt .org{color:var(--vi)}
+.when{font-family:var(--mono);font-size:.72rem;color:var(--ink-3);margin-bottom:12px}
+.tl-item ul{list-style:none;padding:0}
+.tl-item li{
+  font-size:.89rem;color:var(--ink-2);padding-left:16px;position:relative;margin-bottom:9px;
+}
+.tl-item li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:1px;background:var(--ink-3)}
+.tl-item li b{color:var(--ink);font-weight:500}
+
+/* project filter */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px}
+.fchip{
+  font-family:var(--mono);font-size:.73rem;padding:6px 14px;border-radius:99px;
+  background:var(--panel);border:1px solid var(--line);color:var(--ink-3);
+  cursor:pointer;transition:all .2s;
+}
+.fchip:hover{color:var(--ink);border-color:var(--line-2)}
+.fchip[aria-pressed="true"]{background:var(--cy);border-color:var(--cy);color:#08080a;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.proj{display:flex;flex-direction:column;min-height:210px;animation:pop .4s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:none}}
+.proj-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:11px}
+.icon{
+  flex:0 0 34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.85rem;font-weight:600;background:var(--panel-2);border:1px solid var(--line-2);
+}
+.proj h3{font-size:1rem;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.proj .kind{font-family:var(--mono);font-size:.66rem;color:var(--ink-3);letter-spacing:.07em;margin-top:3px}
+.proj p{font-size:.87rem;color:var(--ink-2);flex:1;margin-bottom:13px}
+.proj p b{color:var(--ink);font-weight:500}
+.stack{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.st{font-family:var(--mono);font-size:.63rem;color:var(--ink-3);padding:3px 8px;background:var(--bg-2);border-radius:4px;border:1px solid var(--line)}
+.wip{
+  position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:.6rem;
+  color:var(--am);border:1px solid rgba(245,181,68,.4);background:rgba(245,181,68,.1);
+  padding:2px 7px;border-radius:4px;letter-spacing:.06em;
+}
+
+/* honors */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.honor{display:flex;gap:13px;align-items:flex-start}
+.honor .hi{font-size:1.3rem;line-height:1;margin-top:1px}
+.honor .ht{font-size:.93rem;font-weight:600;margin-bottom:3px}
+.honor .hd{font-size:.82rem;color:var(--ink-3)}
+
+/* skills */
+.skills{display:grid;gap:11px}
+.srow{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:13px 0;border-top:1px solid var(--line);align-items:start}
+.srow:first-child{border-top:none}
+.srow .sk{font-family:var(--mono);font-size:.76rem;color:var(--cy);letter-spacing:.05em;padding-top:2px}
+.srow .sv{display:flex;flex-wrap:wrap;gap:6px}
+.srow .sv span{font-size:.8rem;color:var(--ink-2);padding:4px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px;transition:all .2s}
+.srow .sv span:hover{border-color:var(--line-2);color:var(--ink)}
+@media(max-width:620px){.srow{grid-template-columns:1fr;gap:9px}}
+
+/* contact */
+.contact-wrap{
+  background:linear-gradient(150deg,var(--panel) 0%,rgba(77,227,208,.05) 55%,rgba(139,124,246,.06) 100%);
+  border:1px solid var(--line-2);border-radius:18px;padding:44px 26px;text-align:center;
+}
+.contact-wrap h2{margin-bottom:13px}
+.contact-wrap p{color:var(--ink-2);max-width:520px;margin:0 auto 26px;font-size:.96rem}
+.mailto{
+  font-family:var(--mono);font-size:clamp(.9rem,3.4vw,1.24rem);color:var(--cy);
+  display:inline-block;margin-bottom:26px;padding-bottom:5px;border-bottom:1px solid rgba(77,227,208,.35);
+  transition:border-color .2s;word-break:break-all;
+}
+.mailto:hover{border-bottom-color:var(--cy)}
+.socials{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+
+footer{
+  border-top:1px solid var(--line);padding:26px 22px;text-align:center;
+  font-family:var(--mono);font-size:.72rem;color:var(--ink-3);
+}
+footer .up{color:var(--ink-3);transition:color .2s}
+footer .up:hover{color:var(--cy)}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav"><div class="nav-in">
+  <a href="#top" class="brand">nara<span class="dot">.</span>sh</a>
+  <div class="nav-links">
+    <a href="#research">Research</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top">
+  <canvas id="field"></canvas>
+  <div class="hero-in">
+    <div class="eyebrow">Carnegie Mellon · School of Computer Science · '30</div>
+    <h1>Sai Hruday<br><span class="grad">Reddy Nara</span></h1>
+    <p class="lede">I build systems where <b>a small signal steers a large model</b> — affective adapters inside LLMs, brain-encoder-scored interfaces, patient-specific physiological twins.</p>
+    <p class="sub">Two published ML papers in IEEE and Elsevier venues, where my contributions were methodological rather than incidental. Currently working on neuro-AI, LLM optimization, and computational biology.</p>
+    <div class="cta">
+      <a class="btn pri" href="#research">See the research →</a>
+      <a class="btn" href="#projects">What I've built</a>
+      <a class="btn" href="mailto:hrudayiitb@gmail.com">Get in touch</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n c1" data-to="2">0</div><div class="l">Peer-reviewed papers</div></div>
+      <div class="stat"><div class="n c2" data-to="1" data-suffix="st">0</div><div class="l">Best oral presentation</div></div>
+      <div class="stat"><div class="n c3" data-to="400" data-suffix="+">0</div><div class="l">Hackathon participants</div></div>
+      <div class="stat"><div class="n" data-to="120" data-suffix="+">0</div><div class="l">Students taught</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL<span></span></div>
+</header>
+
+<section id="research">
+  <div class="sec-head reveal">
+    <div class="sec-num">01 — RESEARCH</div>
+    <h2>Published work</h2>
+    <p class="sec-sub">Three years in a directed research program. On both papers my contribution was the method, not the manuscript — the parts below marked in violet are specifically mine.</p>
+  </div>
+
+  <div class="card pub reveal">
+    <div class="pub-venue">IEEE Xplore · ICBBT 2025 <span class="tagpill">Hangzhou, China</span> <span class="tagpill">pp. 263–272</span></div>
+    <h3>A Time-Step-Based Neural Network Framework for Modeling Chaotic Dynamics in Multi-Pendulum and Biological Systems</h3>
+    <p class="authors">V. Ramachandruni, <b>S. H. R. Nara</b>, G. Lalu, P. Prabhala, S. Yang, M. R. Kumar, A. Jain, P. Mehta, H. Koo, J. Damonte, M. Akl</p>
+    <p class="body">Chaotic systems are defined by sensitivity to initial conditions, which makes them hard to predict and important to predict — they show up in brainwave dynamics, gene regulatory networks, and hematopoiesis. We benchmarked ten models and networks on the multi-pendulum as an archetypal test bed, then generalized the framework toward biological systems.</p>
+    <div class="mine">
+      <span class="lab">My contribution</span>
+      I designed the <b>time-step evaluation framework</b> the paper is named for: train across a spread of initial conditions and test on interpolated, unseen ones, instead of sliding-window next-step prediction. The sliding-window numbers looked fine while the models had learned nothing about the underlying dynamics — the protocol change is what removed the dependence on historical trajectory data. I also implemented the LSTM, GRU, and vanilla RNN architectures, wrote the Runge–Kutta data generation and the Lyapunov-exponent stability analysis, and authored the results comparison.
+    </div>
+    <div class="links">
+      <a class="lnk" href="https://doi.org/10.1109/ICBBT65815.2025.11276693" target="_blank" rel="noopener">DOI ↗</a>
+      <a class="lnk" href="https://ieeexplore.ieee.org/document/11276693" target="_blank" rel="noopener">IEEE Xplore ↗</a>
+      <a class="lnk" href="https://arxiv.org/abs/2504.13453" target="_blank" rel="noopener">arXiv preprint ↗</a>
+      <a class="lnk" href="https://github.com/CTNN-ASDRP/ICBBT-IEEE-Xplore-Research-Time-Step-Neural-Operator-Codebase-" target="_blank" rel="noopener">Code ↗</a>
+    </div>
+  </div>
+
+  <div class="card pub reveal">
+    <div class="pub-venue">Elsevier · Artificial Intelligence Chemistry <span class="tagpill">2(2):100078</span> <span class="tagpill">Dec 2024</span></div>
+    <h3>Evaluation of machine learning models for the accelerated prediction of DFT-calculated <sup>19</sup>F chemical shifts based on local atomic environments</h3>
+    <p class="authors">S. Li, E. Wang, L. Pei, S. Deb, P. Prabhala, <b>S. H. R. Nara</b>, R. Panda, S. Eltepu, M. Akl, L. McMahan, E. Njoo</p>
+    <p class="body">Fluorine is everywhere in modern drug design, and <sup>19</sup>F NMR is how you characterize it — but interpreting the spectra through Density Functional Theory is computationally brutal enough to gate candidate screening. We asked whether machine learning could stand in.</p>
+    <div class="mine">
+      <span class="lab">My contribution</span>
+      Model training and benchmarking, feature engineering, and hyperparameter search across <b>thirteen regression models on 501 fluorinated compounds</b>. The result that mattered wasn't which model won — it was that the <b>local-atomic-environment encoding radius, not the model family, set the error floor</b>. Gradient boosting at a 3 Å radius reached 3.31 ppm MAE, and 3 Å was optimal across every model we tested. That collapses DFT's hundreds of seconds to milliseconds at comparable accuracy.
+    </div>
+    <div class="links">
+      <a class="lnk" href="https://www.sciencedirect.com/science/article/pii/S2949747724000368" target="_blank" rel="noopener">ScienceDirect ↗</a>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:22px">
+    <div class="hgrid">
+      <div class="honor">
+        <div class="hi">🏆</div>
+        <div><div class="ht">Best Oral Presentation — ICBBT 2025</div><div class="hd">Top 8 of 200+ presentations spanning undergraduate, master's, and PhD submissions.</div></div>
+      </div>
+      <div class="honor">
+        <div class="hi">🎙️</div>
+        <div><div class="ht">Two-time SCCUR presenter</div><div class="hd">Southern California Conference for Undergraduate Research — 2024 (CSU San Bernardino), 2025 (CSU Channel Islands).</div></div>
+      </div>
+      <div class="honor">
+        <div class="hi">🧬</div>
+        <div><div class="ht">Currently — delayed hematopoietic dynamics</div><div class="hd">Extending the time-step framework to Mackey–Glass blood-production models, targeting generalization to unseen patients from initial conditions alone.</div></div>
+      </div>
+      <div class="honor">
+        <div class="hi">👥</div>
+        <div><div class="ht">Research team lead</div><div class="hd">Directed a 7-person team — project direction, thrice-weekly meetings, task delegation, and co-leading the international conference presentation.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="sec-head reveal">
+    <div class="sec-num">02 — EXPERIENCE</div>
+    <h2>Where I work</h2>
+  </div>
+  <div class="card reveal">
+    <div class="tl">
+      <div class="tl-item">
+        <div class="role">AI Research Lead</div>
+        <div class="org">Aspiring Scholars Directed Research Program</div>
+        <div class="when">FALL 2023 — PRESENT</div>
+        <ul>
+          <li>Designed the <b>time-step evaluation framework</b> behind the lab's IEEE-published chaotic-dynamics model; built the LSTM/GRU/RNN suite, the Runge–Kutta data pipeline, and the Lyapunov stability analysis across a ten-model benchmark.</li>
+          <li>Ran feature engineering and hyperparameter search across <b>thirteen regression models on 501 compounds</b>, establishing that the input encoding radius rather than the model family set the error floor.</li>
+          <li>Currently forecasting delayed hematopoietic dynamics with the same framework — the goal is treating a new patient without needing their history.</li>
+          <li>Led a 7-person research team through a manuscript rejection, a redirection, and a publication.</li>
+        </ul>
+      </div>
+      <div class="tl-item alt">
+        <div class="role">AI Lead Intern</div>
+        <div class="org">ZanCompute — GuideGlass</div>
+        <div class="when">SUMMER 2025 — PRESENT</div>
+        <ul>
+          <li>Lead AI development on a <b>real-time assistive navigation system for visually impaired users</b> — camera-only smart glasses giving spatial guidance with no auxiliary sensors.</li>
+          <li>Engineered a <b>LIFO-buffered pipeline</b> reconciling high-latency Gemini Live scene reasoning with <b>sub-100 ms hazard alerts</b>, fixing a backlog that had caused safety warnings to arrive after the hazard.</li>
+          <li>Built the on-device reflex stack — <b>YOLOv8n (ONNX) detection with MiDaS-V2 monocular depth</b>, adaptive percentile clipping, Google Maps SDK routing, compass and accelerometer fusion.</li>
+          <li>Ran the tradeoff analysis that chose on-device inference over cloud offload: a 500 ms lag in seeing a moving car is not survivable for this user.</li>
+          <li>Direct a 6-person engineering intern team. In partnership discussions with the Sankara Eye Foundation, with hospital evaluation planned in India.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="sec-head reveal">
+    <div class="sec-num">03 — PROJECTS</div>
+    <h2>Things I've built</h2>
+    <p class="sec-sub">A recurring shape: take a low-dimensional signal, use it to steer something much larger, and be honest about where the proxy breaks.</p>
+  </div>
+  <div class="filters reveal" id="filters">
+    <button class="fchip" aria-pressed="true" data-f="all">All</button>
+    <button class="fchip" aria-pressed="false" data-f="neuro">Neuro-AI</button>
+    <button class="fchip" aria-pressed="false" data-f="llm">LLM systems</button>
+    <button class="fchip" aria-pressed="false" data-f="bio">Comp bio</button>
+    <button class="fchip" aria-pressed="false" data-f="agent">Agents</button>
+    <button class="fchip" aria-pressed="false" data-f="app">Full-stack</button>
+  </div>
+  <div class="grid reveal" id="grid"></div>
+</section>
+
+<section id="beyond">
+  <div class="sec-head reveal">
+    <div class="sec-num">04 — BEYOND THE LAB</div>
+    <h2>Community</h2>
+  </div>
+  <div class="grid reveal">
+    <div class="card">
+      <div class="proj-top">
+        <div class="icon" style="color:var(--am)">LG</div>
+        <div><h3>LG Hacks</h3><div class="kind">FOUNDER &amp; EXECUTIVE LEAD · 2025—</div></div>
+      </div>
+      <p>Founded Los Gatos' first large-scale hackathon. Directed a 6-person team, pitched sponsors and schools, and ran the logistics and registration infrastructure. <b>$20K+ in sponsorship secured and 400+ participants across two events</b>, with more running.</p>
+      <div class="stack"><span class="st">operations</span><span class="st">sponsorship</span><span class="st">full-stack</span></div>
+    </div>
+    <div class="card">
+      <div class="proj-top">
+        <div class="icon" style="color:var(--cy)">CC</div>
+        <div><h3>CodeCraft Academy</h3><div class="kind">FOUNDER · NONPROFIT · 2023—2025</div></div>
+      </div>
+      <p>Founded a nonprofit teaching Python free of charge. <b>120+ students across two elementary schools</b>, 62 classes in person and online, $2,000+ raised to fund workshops, a team of three, and 120+ hours of teaching and planning.</p>
+      <div class="stack"><span class="st">teaching</span><span class="st">nonprofit</span><span class="st">python</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="sec-head reveal">
+    <div class="sec-num">05 — TOOLKIT</div>
+    <h2>What I work with</h2>
+  </div>
+  <div class="card reveal">
+    <div class="skills">
+      <div class="srow"><div class="sk">LANGUAGES</div><div class="sv">
+        <span>Python</span><span>Java</span><span>C</span><span>Kotlin</span><span>Dart</span><span>TypeScript</span><span>SQL</span><span>R</span></div></div>
+      <div class="srow"><div class="sk">ML / MODELING</div><div class="sv">
+        <span>PyTorch</span><span>TensorFlow</span><span>scikit-learn</span><span>LSTM / GRU / RNN</span><span>CNNs</span><span>Spiking networks</span><span>Gradient boosting</span><span>Neural operators</span></div></div>
+      <div class="srow"><div class="sk">LLM SYSTEMS</div><div class="sv">
+        <span>vLLM</span><span>LoRA / adapters</span><span>NF4 · INT8 · INT4</span><span>FP8 KV caching</span><span>RAG</span><span>LangGraph</span><span>MCP</span><span>Agent SDK</span></div></div>
+      <div class="srow"><div class="sk">SCIENTIFIC</div><div class="sv">
+        <span>NumPy</span><span>SciPy</span><span>ODE / PDE solvers</span><span>RK4</span><span>Bayesian estimation</span><span>Sensitivity analysis</span><span>wfdb</span><span>Signal processing</span></div></div>
+      <div class="srow"><div class="sk">NEURO / BIO</div><div class="sv">
+        <span>fMRI encoding models</span><span>TRIBE v2</span><span>Schaefer parcellation</span><span>EEG decoding</span><span>PhysioNet</span><span>ECG delineation</span></div></div>
+      <div class="srow"><div class="sk">VISION / EDGE</div><div class="sv">
+        <span>YOLOv8</span><span>MiDaS</span><span>DINOv2</span><span>ONNX</span><span>OpenCV</span><span>Android (CameraX)</span></div></div>
+      <div class="srow"><div class="sk">PLATFORM</div><div class="sv">
+        <span>Git</span><span>Linux</span><span>Docker</span><span>Firebase</span><span>Flutter</span><span>Playwright</span><span>ChromaDB</span><span>CRDTs</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-wrap reveal">
+    <h2>Let's build something</h2>
+    <p>I'm most interested in neuro-AI, LLM optimization, and computational biology — and in problems where the honest answer is that nobody knows yet whether it works.</p>
+    <a class="mailto" href="mailto:hrudayiitb@gmail.com">hrudayiitb@gmail.com</a>
+    <div class="socials">
+      <a class="btn" href="https://github.com/hnaracodes" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://scholar.google.com/citations?user=tAcImlIAAAAJ&hl=en" target="_blank" rel="noopener">Google Scholar</a>
+      <a class="btn" href="https://www.linkedin.com/in/sai-hruday-reddy-nara-5b03632b3/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <a href="#top" class="up">↑ Sai Hruday Reddy Nara · Los Gatos, CA · Carnegie Mellon SCS '30</a>
+</footer>
+
+<script>
+/* ---------- projects ---------- */
+const P=[
+ {n:"Llama-Emotion",k:"NEURO-AI · LLM",i:"LE",c:"var(--vi)",f:["neuro","llm"],
+  d:"Hybrid neuromodulatory architecture that conditions <b>Llama 3.2</b> on affective state. A spiking neural network modulates generation through a <b>32-dimensional latent</b> derived from TRIBE v2 predicted neural activity — the emotion enters through the model, not the prompt. Optimized the stack with 4-bit NF4 benchmarking, INT8/INT4 quantization, and FP8 KV caching in vLLM to fit a single consumer GPU.",
+  s:["PyTorch","vLLM","SNN","CUDA"]},
+ {n:"Salience",k:"NEURO-AI · AGENTS",i:"SA",c:"var(--cy)",f:["neuro","agent"],
+  d:"Scores web interfaces by running the <b>TRIBE v2 trimodal brain encoder</b> forward on a page's visual, textual, and audio content, then has an autonomous agent restructure the UI against the prediction. Zero-shot triple-track scoring, with activations spatially grounded to DOM elements via <b>DINOv2 ViT attention heatmaps</b>. These are model-predicted responses, not collected fMRI — and I trained a subcortical head after 2D cortical-surface mapping failed to capture deep affective states.",
+  s:["TRIBE v2","DINOv2","Playwright","Python"]},
+ {n:"Cardiac Digital Twin",k:"COMP BIO",i:"CT",c:"var(--rs)",f:["bio"],wip:1,
+  d:"Calibrating a reduced <b>FitzHugh–Nagumo</b> cable model per subject against real measured ECG, then driving a PK/PD layer built on <b>FDA CiPA</b> patch-clamp ion-channel data to predict that individual's drug-induced QT change. Validation is 88 subject × drug cases against measured outcomes, benchmarked against an uncalibrated population baseline. The channel-block to model-parameter mapping is the load-bearing heuristic and it gets its own sensitivity analysis.",
+  s:["NumPy","SciPy","wfdb","PhysioNet"]},
+ {n:"Nexus",k:"AGENTS · INFRA",i:"NX",c:"var(--am)",f:["agent","app"],
+  d:"Multiplayer human-AI coding workspace — live sharing of a single AI session across several people, with <b>one shared context window</b> so everyone directs the same agent and it keeps one consistent understanding. CRDT-backed concurrent editing, persistent agent identity across sessions, BYOK auth against the Anthropic Console API. Shipped as a deployed URL on a 5-day MVP timeline.",
+  s:["TypeScript","CRDT","Agent SDK"]},
+ {n:"GuideGlass",k:"COMPUTER VISION · EDGE",i:"GG",c:"var(--cy)",f:["app"],
+  d:"Real-time assistive navigation for visually impaired users on camera-only smart glasses. <b>LIFO-buffered pipeline</b> reconciling high-latency scene reasoning with sub-100 ms hazard alerts, on-device <b>YOLOv8n + MiDaS-V2</b> depth estimation with adaptive percentile clipping, and Maps SDK routing fused with compass and accelerometer orientation.",
+  s:["Kotlin","ONNX","YOLOv8","MiDaS","Gemini Live"]},
+ {n:"OpenClaw",k:"AGENTS",i:"OC",c:"var(--vi)",f:["agent"],
+  d:"Personal agent framework that actually runs my day. Custom <b>MCP server</b> giving it filesystem and browser access, <b>ChromaDB persistent memory</b> so it accumulates context about my life, and skills I can reach by call or text — calendar management, email drafting and replies, DM monitoring, and a repo watchdog that posts AI-generated changelogs to Telegram.",
+  s:["MCP","ChromaDB","Gemini","Python"]},
+ {n:"AI Real Estate Analyst",k:"AGENTS · FINANCE",i:"RE",c:"var(--am)",f:["agent"],
+  d:"Multi-agent <b>LangGraph</b> pipeline that calls the user to collect investment preferences, scouts zip codes using Census and HUD data, pulls Zillow listings, computes cap rates and full monthly expense models, runs a risk assessment, and emails ranked opportunities on a schedule.",
+  s:["LangGraph","Census/HUD","Gemini"]},
+ {n:"Research Assistant",k:"RAG",i:"RA",c:"var(--cy)",f:["llm"],
+  d:"Synthesizes insights across many 50+ page papers at once. <b>Dual-indexing RAG</b> with hybrid retrieval, so you can chat with an entire library of PDFs and surface cross-paper patterns and gaps that single-document tools miss.",
+  s:["RAG","Python","Vector DB"]},
+ {n:"GamifyGains",k:"FULL-STACK",i:"GX",c:"var(--rs)",f:["app"],
+  d:"Full-stack Flutter fitness app for iOS and Android. Real-time workout and progress tracking, friend and online competition, AI-generated training and diet recommendations, and an analytics engine on Firebase built around retention mechanics.",
+  s:["Flutter","Firebase","Dart"]},
+];
+const grid=document.getElementById('grid');
+function draw(f){
+  const list=f==='all'?P:P.filter(p=>p.f.includes(f));
+  grid.innerHTML=list.map(p=>`<div class="card proj">
+    ${p.wip?'<div class="wip">IN PROGRESS</div>':''}
+    <div class="proj-top">
+      <div class="icon" style="color:${p.c}">${p.i}</div>
+      <div><h3>${p.n}</h3><div class="kind">${p.k}</div></div>
+    </div>
+    <p>${p.d}</p>
+    <div class="stack">${p.s.map(s=>`<span class="st">${s}</span>`).join('')}</div>
+  </div>`).join('');
+}
+draw('all');
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('.fchip'); if(!b)return;
+  document.querySelectorAll('.fchip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  draw(b.dataset.f);
+});
+
+/* ---------- reveal ---------- */
+const io=new IntersectionObserver(es=>es.forEach(en=>{
+  if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}
+}),{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- counters ---------- */
+const cio=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting)return;
+  const el=en.target, to=+el.dataset.to, sfx=el.dataset.suffix||'';
+  let t0=null; const dur=1100;
+  const step=t=>{ if(!t0)t0=t; const k=Math.min((t-t0)/dur,1);
+    el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+sfx;
+    if(k<1)requestAnimationFrame(step); };
+  requestAnimationFrame(step); cio.unobserve(el);
+}),{threshold:.5});
+document.querySelectorAll('[data-to]').forEach(el=>cio.observe(el));
+
+/* ---------- nav ---------- */
+const nav=document.getElementById('nav');
+const secs=[...document.querySelectorAll('section[id]')];
+const links=[...document.querySelectorAll('.nav-links a')];
+addEventListener('scroll',()=>{
+  nav.classList.toggle('stuck',scrollY>40);
+  let cur='';
+  for(const s of secs){ if(scrollY>=s.offsetTop-140) cur=s.id; }
+  links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur));
+},{passive:true});
+
+/* ---------- hero field: signal propagation ---------- */
+(()=>{
+  const c=document.getElementById('field'), x=c.getContext('2d');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,N=[],E=[],pulses=[],raf,vis=true;
+  function size(){
+    const d=Math.min(devicePixelRatio||1,2);
+    W=c.width=innerWidth*d; H=c.height=c.offsetHeight*d;
+    c.style.width='100%'; x.setTransform(d,0,0,d,0,0);
+    build();
+  }
+  function build(){
+    const w=innerWidth,h=c.offsetHeight;
+    const density=w<700?9000:14000;
+    const n=Math.min(64,Math.max(20,Math.round(w*h/density)));
+    N=Array.from({length:n},(_,i)=>({
+      x:Math.random()*w, y:Math.random()*h,
+      vx:(Math.random()-.5)*.12, vy:(Math.random()-.5)*.12,
+      r:Math.random()*1.4+.9, lit:0
+    }));
+    E=[]; const R=w<700?140:180;
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){
+      const d=Math.hypot(N[i].x-N[j].x,N[i].y-N[j].y);
+      if(d<R)E.push({a:i,b:j});
+    }
+    pulses=[];
+  }
+  function fire(){
+    if(!E.length)return;
+    const e=E[(Math.random()*E.length)|0];
+    pulses.push({e,t:0,sp:.006+Math.random()*.008,dir:Math.random()<.5?1:-1});
+  }
+  function frame(){
+    const w=innerWidth,h=c.offsetHeight;
+    x.clearRect(0,0,w,h);
+    for(const n of N){
+      n.x+=n.vx; n.y+=n.vy; n.lit*=.94;
+      if(n.x<0||n.x>w)n.vx*=-1;
+      if(n.y<0||n.y>h)n.vy*=-1;
+    }
+    // rebuild edges occasionally as nodes drift
+    x.lineWidth=1;
+    for(const e of E){
+      const a=N[e.a],b=N[e.b];
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      const R=w<700?140:180;
+      if(d>R)continue;
+      x.strokeStyle=`rgba(120,130,160,${(1-d/R)*.13})`;
+      x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke();
+    }
+    for(let i=pulses.length-1;i>=0;i--){
+      const p=pulses[i]; p.t+=p.sp;
+      if(p.t>=1){ const end=p.dir>0?p.e.b:p.e.a; N[end].lit=1; pulses.splice(i,1);
+        if(Math.random()<.55){ const nb=E.filter(q=>q.a===end||q.b===end);
+          if(nb.length){const e2=nb[(Math.random()*nb.length)|0];
+            pulses.push({e:e2,t:0,sp:.006+Math.random()*.008,dir:e2.a===end?1:-1});}}
+        continue; }
+      const a=N[p.dir>0?p.e.a:p.e.b], b=N[p.dir>0?p.e.b:p.e.a];
+      const px=a.x+(b.x-a.x)*p.t, py=a.y+(b.y-a.y)*p.t;
+      const g=x.createRadialGradient(px,py,0,px,py,7);
+      g.addColorStop(0,'rgba(77,227,208,.85)'); g.addColorStop(1,'rgba(77,227,208,0)');
+      x.fillStyle=g; x.beginPath(); x.arc(px,py,7,0,7); x.fill();
+    }
+    for(const n of N){
+      if(n.lit>.02){
+        const g=x.createRadialGradient(n.x,n.y,0,n.x,n.y,13);
+        g.addColorStop(0,`rgba(139,124,246,${n.lit*.5})`); g.addColorStop(1,'rgba(139,124,246,0)');
+        x.fillStyle=g; x.beginPath(); x.arc(n.x,n.y,13,0,7); x.fill();
+      }
+      x.fillStyle=`rgba(200,208,230,${.22+n.lit*.6})`;
+      x.beginPath(); x.arc(n.x,n.y,n.r,0,7); x.fill();
+    }
+    if(Math.random()<.045)fire();
+    raf=requestAnimationFrame(frame);
+  }
+  size(); addEventListener('resize',size);
+  if(!reduce){ frame();
+    new IntersectionObserver(es=>{
+      const on=es[0].isIntersecting;
+      if(on&&!vis){vis=true;frame()} else if(!on&&vis){vis=false;cancelAnimationFrame(raf)}
+    },{threshold:0}).observe(c);
+  } else { // static render
+    for(const e of E){const a=N[e.a],b=N[e.b];
+      x.strokeStyle='rgba(120,130,160,.1)';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}
+    for(const n of N){x.fillStyle='rgba(200,208,230,.25)';x.beginPath();x.arc(n.x,n.y,n.r,0,7);x.fill();}
+  }
+})();
+</script>
+</body>
+</html>
