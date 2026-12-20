@@ -1,0 +1,22 @@
+---
+import { site } from '../data/site';
+import { resume } from '../lib/media';
+---
+<section id="contact" class="layer ember" aria-labelledby="contact-title">
+  <div class="chamber" data-chamber>
+    <div class="wall ember-wall" aria-hidden="true"></div>
+    <div class="campfire" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="panel contact">
+        <h2 id="contact-title">You reached the bottom. Say hi.</h2>
+        <p>{site.contactLine}</p>
+        <ul class="actions">
+          <li><a class="button button-main" href={site.email.href}>Email me</a></li>
+          <li><a class="button" href={site.linkedin.href}>{site.linkedin.label}</a></li>
+          <li><a class="button" href={site.github.href}>{site.github.label}</a></li>
+          <li>{resume ? <a class="button" href={resume}>Resume</a> : <span class="button button-off">Resume coming soon</span>}</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

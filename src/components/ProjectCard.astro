@@ -1,0 +1,25 @@
+---
+import type { Project } from '../data/site';
+import MediaSlot from './MediaSlot.astro';
+interface Props { project: Project }
+const { project } = Astro.props;
+---
+<article class="panel project">
+  <div class="project-side">
+    <MediaSlot id={project.id} />
+    <dl class="item">
+      <div><dt>Role</dt><dd>{project.role}</dd></div>
+      <div><dt>Built with</dt><dd>{project.stack.join(', ')}</dd></div>
+    </dl>
+  </div>
+  <div class="project-text">
+    <h3>{project.name}</h3>
+    <p class="summary">{project.summary}</p>
+    {project.details.map((d) => <p>{d}</p>)}
+    <ul class="links">
+      {project.links.map((l) => (
+        <li><a href={l.href}>{l.label}</a>{l.note && <span class="note">{l.note}</span>}</li>
+      ))}
+    </ul>
+  </div>
+</article>

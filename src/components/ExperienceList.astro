@@ -1,0 +1,14 @@
+---
+import { experience } from '../data/site';
+---
+<div class="stack">
+  {experience.map((e) => (
+    <article class="panel entry">
+      <header>
+        <h3>{e.org}</h3>
+        <p class="meta">{e.role}<br />{e.dates}</p>
+      </header>
+      <p>{e.text}</p>
+    </article>
+  ))}
+</div>

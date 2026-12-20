@@ -1,0 +1,31 @@
+---
+import { resume } from '../lib/media';
+
+const slots = [
+  { label: 'Projects', icon: 'projects', href: '#projects' },
+  { label: 'Teams', icon: 'experience', href: '#experience' },
+  { label: 'Research', icon: 'research', href: '#research' },
+  { label: 'Contact', icon: 'contact', href: '#contact' },
+  { label: 'Resume', icon: 'resume', href: resume },
+];
+---
+<nav class="hotbar" aria-label="Main" data-hotbar>
+  <ol>
+    {slots.map(({ label, icon, href }, i) => (
+      <li>
+        {href ? (
+          <a class="slot" href={href} data-slot={i} aria-keyshortcuts={String(i + 1)}>
+            <img src={`/art/icon-${icon}.png`} width="32" height="32" alt="" />
+            <span>{label}</span>
+            <kbd aria-hidden="true">{i + 1}</kbd>
+          </a>
+        ) : (
+          <span class="slot slot-empty">
+            <img src={`/art/icon-${icon}.png`} width="32" height="32" alt="" />
+            <span>{label}<span class="sr-only"> coming soon</span></span>
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

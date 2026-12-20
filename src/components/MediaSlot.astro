@@ -1,0 +1,23 @@
+---
+import { guideglassPhoto, syncodePoster, syncodeVideo } from '../lib/media';
+interface Props { id: 'syncode' | 'guideglass' }
+const { id } = Astro.props;
+const illustration = {
+  syncode: 'Pixel art of three people in front of one shared screen of code, with a prompt to block the next step',
+  guideglass: 'Pixel art of a person with a cane whose smart glasses spot a traffic cone on the path ahead',
+}[id];
+---
+<figure class="media">
+  {id === 'syncode' && syncodeVideo ? (
+    <video controls muted loop playsinline preload="none" poster={syncodePoster ?? '/art/syncode-illustration.png'} width="1280" height="720" aria-label="Screen recording of a SynCode room">
+      <source src={syncodeVideo} type={syncodeVideo.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+    </video>
+  ) : id === 'guideglass' && guideglassPhoto ? (
+    <img src={guideglassPhoto} alt="GuideGlass smart glasses in use" width="1280" height="720" loading="lazy" />
+  ) : (
+    <Fragment>
+      <img class="pixel" src={`/art/${id}-illustration.png`} alt={illustration} width="160" height="90" loading="lazy" />
+      <figcaption>{id === 'syncode' ? 'Illustration. Recording coming soon.' : 'Illustration. Photo coming soon.'}</figcaption>
+    </Fragment>
+  )}
+</figure>

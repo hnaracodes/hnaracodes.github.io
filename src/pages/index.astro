@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import Hotbar from '../components/Hotbar.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ResearchCard from '../components/ResearchCard.astro';
+import Skills from '../components/Skills.astro';
+import Sky from '../components/Sky.astro';
+import { projects, research } from '../data/site';
+---
+<Base>
+  <a class="skip" href="#projects">Skip to projects</a>
+  <Hotbar />
+  <Sky />
+  <main class="world" data-world>
+    <section id="projects" class="layer dirt" aria-labelledby="projects-title">
+      <div class="grass" aria-hidden="true"></div>
+      <div class="wall dirt-wall" aria-hidden="true"><i class="torch" style="top: 30%"></i><i class="torch" style="top: 78%"></i></div>
+      <div class="wrap">
+        <div class="layer-head"><h2 class="sign" id="projects-title">Things I've shipped</h2></div>
+        <div class="stack">{projects.map((project) => <ProjectCard project={project} />)}</div>
+      </div>
+    </section>
+
+    <section id="experience" class="layer stone" aria-labelledby="experience-title">
+      <div class="wall stone-wall" aria-hidden="true"><i class="torch" style="top: 24%"></i><i class="torch" style="top: 74%"></i></div>
+      <div class="wrap">
+        <div class="layer-head"><h2 class="sign" id="experience-title">Teams I build with</h2></div>
+        <ExperienceList />
+        <Skills />
+        <img class="decor fossil" src="/art/fossil.png" width="60" height="60" alt="" loading="lazy" />
+      </div>
+    </section>
+
+    <section id="research" class="layer cavern" aria-labelledby="research-title">
+      <div class="wall cavern-wall" aria-hidden="true"><i class="torch" style="top: 18%"></i><i class="torch" style="top: 52%"></i><i class="torch" style="top: 86%"></i></div>
+      <div class="wrap">
+        <div class="layer-head"><h2 class="sign" id="research-title">What I research</h2></div>
+        <div class="papers">
+          {research.map((item) => <ResearchCard item={item} />)}
+        </div>
+      </div>
+    </section>
+
+    <Contact />
+
+    <div class="shaft" data-shaft aria-hidden="true"><img class="miner" src="/art/miner.png" width="28" height="44" alt="" /></div>
+  </main>
+  <footer class="bedrock">
+    <div class="wrap">
+      <p>Inspired by Terraria, a game I like a lot. All the art here is original.</p>
+      <p><a href="#top">Back to the surface</a></p>
+    </div>
+  </footer>
+</Base>

@@ -1,0 +1,12 @@
+---
+import { skills } from '../data/site';
+---
+<div class="panel skills">
+  <h3>What I work with</h3>
+  {skills.map((g) => (
+    <div class="skill-group">
+      <h4>{g.name}</h4>
+      <ul>{g.items.map((i) => <li>{i}</li>)}</ul>
+    </div>
+  ))}
+</div>

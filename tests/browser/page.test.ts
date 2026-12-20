@@ -1,0 +1,56 @@
+import { chromium, type Browser, type BrowserContextOptions } from 'playwright';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+
+let browser: Browser;
+beforeAll(async () => { browser = await chromium.launch({ channel: 'chrome' }); });
+afterAll(() => browser.close());
+
+async function open(options: BrowserContextOptions) {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
+  await page.goto(process.env.SITE_URL!, { waitUntil: 'networkidle' });
+  return { page, errors, close: () => context.close() };
+}
+
+const sizes = { desktop: { width: 1280, height: 800 }, phone: { width: 360, height: 740 } };
+
+for (const [name, viewport] of Object.entries(sizes)) {
+  for (const javaScriptEnabled of [true, false]) {
+    describe(`${name}, JavaScript ${javaScriptEnabled ? 'on' : 'off'}`, () => {
+      test('shows every section without sideways scrolling or errors', async () => {
+        const { page, errors, close } = await open({ viewport, javaScriptEnabled });
+        for (const text of ['Hruday Nara', 'SynCode', 'GuideGlass', 'Carnegie Mellon Racing', 'LG Hacks', 'PyTorch', 'Predicting chaotic systems', 'Llama-Emotion', 'Xu Lab']) {
+          expect(await page.getByText(text).first().isVisible(), text).toBe(true);
+        }
+        for (const id of ['projects', 'experience', 'research', 'contact']) {
+          expect(await page.locator(`section#${id}`).count(), id).toBe(1);
+        }
+        const bodyWidth = (await page.locator('body').boundingBox())!.width;
+        expect(bodyWidth).toBeLessThanOrEqual(viewport.width);
+        for (const box of await page.locator('.panel').all()) {
+          const b = (await box.boundingBox())!;
+          expect(b.x + b.width).toBeLessThanOrEqual(viewport.width);
+          expect(b.x).toBeGreaterThanOrEqual(0);
+        }
+        expect(errors).toEqual([]);
+        await close();
+      });
+    });
+  }
+}
+
+test('marks the resume as missing until the PDF is added', async () => {
+  const { page, close } = await open({ viewport: sizes.desktop });
+  const { existsSync } = await import('node:fs');
+  const link = page.locator('a[href="/resume.pdf"]');
+  if (existsSync('public/resume.pdf')) expect(await link.count()).toBeGreaterThan(0);
+  else {
+    expect(await link.count()).toBe(0);
+    expect(await page.getByText('Resume coming soon').first().isVisible()).toBe(true);
+  }
+  await close();
+});

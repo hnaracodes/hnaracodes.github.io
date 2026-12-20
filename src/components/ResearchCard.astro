@@ -1,0 +1,15 @@
+---
+import type { Research } from '../data/site';
+interface Props { item: Research }
+const { item } = Astro.props;
+---
+<article class:list={['panel', 'paper', { featured: item.id === 'chaos' }]}>
+  <div class="paper-text">
+    <h3>{item.title}</h3>
+    <p class="meta">{item.role}<br />{item.venue}</p>
+    {item.award && <p class="award">{item.award}</p>}
+    <p>{item.text}</p>
+    {item.links.length > 0 && <ul class="links">{item.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>}
+  </div>
+  <slot />
+</article>
