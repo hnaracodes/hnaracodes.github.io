@@ -136,7 +136,7 @@ export const research: Research[] = [
     role: 'Team of 3',
     venue: 'Started November 2026',
     ongoing: true,
-    text: "We're fine-tuning a small Gemma model to turn plain JAX code into Pallas kernels that run correctly and fast on real TPUs. I built the oracle that grades every kernel: it has to compile, match the reference on 3 seeds and reach at least 0.7x the speed of XLA. We'll test it on JAXBench against the untrained model.",
+    text: "We're training a small Gemma model to write Pallas kernels for TPUs from plain JAX code. I built the grader that checks each kernel compiles, gives the right answer and runs at least 0.7x as fast as XLA.",
     links: [{ label: 'Read the code', href: 'https://github.com/Art4v/gemma-hackathon-research' }],
   },
   {
@@ -145,7 +145,7 @@ export const research: Research[] = [
     role: 'Personal project',
     venue: 'Started September 2026',
     ongoing: true,
-    text: "I'm building a model of the heart's electrical activity, calibrated to each person's ECG, to test whether it predicts how a drug changes their QT interval better than the standard population model. It's early, so there are no results yet.",
+    text: "I'm building a heart model fitted to each person's ECG, to see if it predicts a drug's effect on their QT interval better than the usual population model. No results yet.",
     links: [],
   },
   {

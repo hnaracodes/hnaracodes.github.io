@@ -78,6 +78,13 @@ describe('content', () => {
     expect(words).toMatch(/5 of 6/);
   });
 
+  test('keeps the ongoing research cards short and plain', () => {
+    for (const r of research.filter((item) => item.ongoing)) {
+      expect(r.text.length, r.id).toBeLessThan(230);
+      expect(r.text, r.id).not.toMatch(/:|—|It's early/);
+    }
+  });
+
   test('credits the chaos paper as second author', () => {
     expect(research[0].role).toMatch(/second author/i);
   });
