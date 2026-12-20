@@ -45,6 +45,10 @@ describe('content', () => {
     expect(site.intro).toMatch(/2030/);
   });
 
+  test('includes the Xu Lab cryo-ET protein localization project', () => {
+    expect(research.find((r) => r.id === 'xu')!.text).toMatch(/cryo-ET.*protein/);
+  });
+
   test('credits the chaos paper as second author', () => {
     expect(research[0].role).toMatch(/second author/i);
   });

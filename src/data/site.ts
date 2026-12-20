@@ -134,10 +134,10 @@ export const research: Research[] = [
   },
   {
     id: 'xu',
-    title: 'Generating MRI scans from segmentation maps',
+    title: 'MRI synthesis and protein localization',
     role: 'Undergraduate researcher, Xu Lab',
     venue: 'Carnegie Mellon, October 2026 to now',
-    text: "I'm developing a diffusion model that turns a segmentation map into a realistic MRI scan, trained without matched pairs.",
+    text: "I'm training a diffusion model that turns a segmentation map into a realistic MRI scan, without matched pairs to learn from. I was also picked for the lab's cryo-ET project, where I'm working toward locating proteins in chromatophores.",
     links: [],
   },
   {
