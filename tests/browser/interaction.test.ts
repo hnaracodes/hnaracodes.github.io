@@ -1,0 +1,170 @@
+import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright';
+import { layout, START } from '../../src/lib/pendulum';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+
+let browser: Browser;
+beforeAll(async () => { browser = await chromium.launch({ channel: 'chrome' }); });
+afterAll(() => browser.close());
+
+async function open(options: BrowserContextOptions = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
+  const page = await context.newPage();
+  await page.goto(process.env.SITE_URL!, { waitUntil: 'networkidle' });
+  return { page, close: () => context.close() };
+}
+
+/** Wait until scrolling, digging and the hotbar have all stopped changing. */
+async function settle(page: Page) {
+  const look = () =>
+    page.evaluate(async () => {
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+      return [scrollY, innerWidth, document.querySelector<HTMLCanvasElement>('[data-shaft] canvas')?.toDataURL(), document.querySelector('[aria-current]')?.textContent].join('|');
+    });
+  let before = await look();
+  await expect.poll(async () => {
+    const now = await look();
+    const same = now === before;
+    before = now;
+    return same;
+  }, { interval: 30, timeout: 8000 }).toBe(true);
+}
+const jump = (page: Page, y: number) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+
+/** Opacity down the left edge of the dig canvas, one sample every 8 px of viewport height. */
+const blocks = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-shaft] canvas')!;
+    const scale = canvas.height / canvas.clientHeight;
+    const top = canvas.getBoundingClientRect().top;
+    const ctx = canvas.getContext('2d')!;
+    const out: { y: number; solid: boolean }[] = [];
+    for (let y = 0; y < canvas.clientHeight; y += 8) {
+      out.push({ y: top + y, solid: ctx.getImageData(2, Math.floor(y * scale), 1, 1).data[3] > 0 });
+    }
+    return out;
+  });
+
+describe('hotbar', () => {
+  test('number keys jump to a section and mark it as current', async () => {
+    const { page, close } = await open({ reducedMotion: 'reduce' });
+    await page.keyboard.press('3');
+    await settle(page);
+    const top = await page.locator('#research').evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(top)).toBeLessThan(140);
+    expect(await page.locator('[data-slot][aria-current="true"]').getAttribute('data-slot')).toBe('2');
+    await close();
+  });
+
+  test('marks Contact at the very bottom and nothing in the sky', async () => {
+    const { page, close } = await open({ reducedMotion: 'reduce' });
+    expect(await page.locator('[data-slot][aria-current]').count()).toBe(0);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await settle(page);
+    expect(await page.locator('[data-slot][aria-current="true"]').getAttribute('data-slot')).toBe('3');
+    await close();
+  });
+});
+
+describe('digging', () => {
+  test('leaves no blocks above the miner after a jump and a resize', async () => {
+    const { page, close } = await open();
+    await jump(page, 2500);
+    await settle(page);
+    for (const size of [{ width: 1280, height: 800 }, { width: 820, height: 900 }, { width: 360, height: 740 }]) {
+      await page.setViewportSize(size);
+      await settle(page);
+      const column = await blocks(page);
+      const line = size.height * 0.6;
+      expect(column.filter((b) => b.solid && b.y < line - 40), `${size.width} above`).toEqual([]);
+      expect(column.filter((b) => !b.solid && b.y > line + 40 && b.y < size.height), `${size.width} below`).toEqual([]);
+    }
+    await close();
+  });
+
+  test('the shaft is clear at the bottom of the page', async () => {
+    const { page, close } = await open();
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await settle(page);
+    expect((await blocks(page)).filter((b) => b.solid)).toEqual([]);
+    await close();
+  });
+
+  test('with reduced motion the shaft is already dug', async () => {
+    const { page, close } = await open({ reducedMotion: 'reduce' });
+    expect(await page.locator('[data-shaft] canvas').count()).toBe(0);
+    expect(await page.locator('[data-shaft] .miner').evaluate((el) => getComputedStyle(el).display)).not.toBe('none');
+    await close();
+  });
+});
+
+describe('pendulum', () => {
+  const picture = (page: Page) => page.locator('[data-pendulum] canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+
+  test('waits for a press, runs, pauses off screen, and resets', async () => {
+    const { page, close } = await open();
+    const box = page.locator('[data-pendulum]');
+    await box.scrollIntoViewIfNeeded();
+    await settle(page);
+    const still = await picture(page);
+    await page.waitForTimeout(300);
+    expect(await picture(page)).toBe(still);
+
+    await box.getByRole('button', { name: 'Drop them' }).press('Enter');
+    await expect.poll(() => picture(page)).not.toBe(still);
+
+    await jump(page, 0);
+    await settle(page);
+    const hidden = await picture(page);
+    await page.waitForTimeout(400);
+    expect(await picture(page)).toBe(hidden);
+
+    await box.scrollIntoViewIfNeeded();
+    await box.getByRole('button', { name: 'Reset' }).click();
+    await settle(page);
+    expect(await picture(page)).toBe(still);
+    await close();
+  });
+
+  test('can be dragged and released', async () => {
+    const { page, close } = await open();
+    const canvas = page.locator('[data-pendulum] canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    await settle(page);
+    const still = await picture(page);
+    const b = (await canvas.boundingBox())!;
+    const { tip } = layout(START, b.width);
+    await page.mouse.move(b.x + tip.x, b.y + tip.y);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width * 0.7, b.y + b.height * 0.6, { steps: 5 });
+    const held = await picture(page);
+    expect(held).not.toBe(still);
+    await page.mouse.up();
+    await expect.poll(() => picture(page)).not.toBe(held);
+    await close();
+  });
+});
+
+describe('loot', () => {
+  test('breaks after three presses and shows what was inside', async () => {
+    const { page, close } = await open();
+    const loot = page.locator('[data-loot]').first();
+    const button = loot.getByRole('button');
+    const text = loot.locator('[data-loot-text]');
+    await button.focus();
+    expect((await text.textContent())!.trim()).toBe('');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    expect((await text.textContent())!.trim()).toBe('');
+    await page.keyboard.press('Enter');
+    expect((await text.textContent())!.trim().length).toBeGreaterThan(20);
+    expect(await page.evaluate(() => document.activeElement?.matches('[data-loot-text]'))).toBe(true);
+    await close();
+  });
+
+  test('is hidden without JavaScript, along with the pendulum', async () => {
+    const { page, close } = await open({ javaScriptEnabled: false });
+    expect(await page.locator('[data-loot]').count()).toBe(3);
+    for (const el of await page.locator('[data-loot], [data-pendulum]').all()) expect(await el.isVisible()).toBe(false);
+    await close();
+  });
+});

@@ -3,6 +3,8 @@ import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
 import ExperienceList from '../components/ExperienceList.astro';
 import Hotbar from '../components/Hotbar.astro';
+import LootBlock from '../components/LootBlock.astro';
+import Pendulum from '../components/Pendulum.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ResearchCard from '../components/ResearchCard.astro';
 import Skills from '../components/Skills.astro';
@@ -18,7 +20,7 @@ import { projects, research } from '../data/site';
       <div class="grass" aria-hidden="true"></div>
       <div class="wall dirt-wall" aria-hidden="true"><i class="torch" style="top: 30%"></i><i class="torch" style="top: 78%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="projects-title">Things I've shipped</h2></div>
+        <div class="layer-head"><h2 class="sign" id="projects-title">Things I've shipped</h2><LootBlock text="You found a secret. Every texture on this page is drawn by one script, pixel by pixel." /></div>
         <div class="stack">{projects.map((project) => <ProjectCard project={project} />)}</div>
       </div>
     </section>
@@ -26,7 +28,7 @@ import { projects, research } from '../data/site';
     <section id="experience" class="layer stone" aria-labelledby="experience-title">
       <div class="wall stone-wall" aria-hidden="true"><i class="torch" style="top: 24%"></i><i class="torch" style="top: 74%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="experience-title">Teams I build with</h2></div>
+        <div class="layer-head"><h2 class="sign" id="experience-title">Teams I build with</h2><LootBlock text="You found another one. Scroll up and the blocks grow back, because the miner only follows where you are on the page." /></div>
         <ExperienceList />
         <Skills />
         <img class="decor fossil" src="/art/fossil.png" width="60" height="60" alt="" loading="lazy" />
@@ -36,9 +38,9 @@ import { projects, research } from '../data/site';
     <section id="research" class="layer cavern" aria-labelledby="research-title">
       <div class="wall cavern-wall" aria-hidden="true"><i class="torch" style="top: 18%"></i><i class="torch" style="top: 52%"></i><i class="torch" style="top: 86%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="research-title">What I research</h2></div>
+        <div class="layer-head"><h2 class="sign" id="research-title">What I research</h2><LootBlock text="That's all three. The pendulums below take 240 physics steps for every second you watch." /></div>
         <div class="papers">
-          {research.map((item) => <ResearchCard item={item} />)}
+          {research.map((item) => <ResearchCard item={item}>{item.id === 'chaos' && <Pendulum />}</ResearchCard>)}
         </div>
       </div>
     </section>
@@ -53,4 +55,8 @@ import { projects, research } from '../data/site';
       <p><a href="#top">Back to the surface</a></p>
     </div>
   </footer>
+  <script>
+    import '../scripts/hotbar';
+    import '../scripts/dig';
+  </script>
 </Base>

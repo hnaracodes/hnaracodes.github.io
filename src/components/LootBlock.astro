@@ -1,0 +1,9 @@
+---
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<div class="loot needs-js" data-loot={text}>
+  <button type="button" aria-label="Break the gold block"><span class="loot-crack"></span></button>
+  <p data-loot-text tabindex="-1" hidden></p>
+</div>
+<script>import '../scripts/loot';</script>
