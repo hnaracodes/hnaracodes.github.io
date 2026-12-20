@@ -62,11 +62,11 @@ describe('content', () => {
 
   test('describes the racing work in plain words and names its stack', () => {
     const cmr = experience.find((e) => e.org === 'Carnegie Mellon Racing')!;
-    const words = [cmr.text, ...(cmr.points ?? [])].join(' ');
-    expect(words).toMatch(/LiDAR/);
-    expect(words).toMatch(/lag/i);
-    expect(words).toMatch(/50%/);
-    expect(words).not.toMatch(/deskew|JCBB|min-point/i);
+    expect(Object.keys(cmr)).not.toContain('points'); // one short paragraph, like the other entries
+    expect(cmr.text).toMatch(/LiDAR lag/);
+    expect(cmr.text).toMatch(/in half/);
+    expect(cmr.text).toMatch(/offline SLAM/);
+    expect(cmr.text).not.toMatch(/deskew|JCBB|min-point|—/i);
     expect(cmr.stack).toEqual(expect.arrayContaining(['ROS 2', 'C++', 'GTSAM', 'PCL']));
   });
 

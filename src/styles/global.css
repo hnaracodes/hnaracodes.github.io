@@ -148,9 +148,6 @@ a.button-main:hover { background: #fff; color: var(--ink); }
 .item dt { flex: 0 0 5.2em; color: #9fe3b0; }
 
 .entry { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 8px 32px; }
-.points { margin-top: 12px; display: grid; gap: 10px; }
-.points li { position: relative; padding-left: 22px; max-width: 64ch; }
-.points li::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px; background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
 .entry .item { margin-top: 16px; }
 .skills { margin-top: 32px; }
 .skill-group { margin-top: 20px; }

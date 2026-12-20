@@ -10,7 +10,6 @@ import { experience } from '../data/site';
       </header>
       <div>
         <p>{e.text}</p>
-        {e.points && <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>}
         {e.stack && <dl class="item"><div><dt>Built with</dt><dd>{e.stack.join(', ')}</dd></div></dl>}
       </div>
     </article>
