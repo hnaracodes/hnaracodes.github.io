@@ -1,0 +1,6 @@
+{
+  "resume": ["resume.pdf"],
+  "syncodeVideo": ["media/syncode.mp4", "media/syncode.webm"],
+  "syncodePoster": ["media/syncode-poster.jpg", "media/syncode-poster.png", "media/syncode-poster.webp"],
+  "guideglassPhoto": ["media/guideglass.jpg", "media/guideglass.png", "media/guideglass.webp"]
+}

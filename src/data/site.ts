@@ -1,0 +1,151 @@
+export interface Link { label: string; href: string; note?: string }
+
+export interface Project {
+  id: 'syncode' | 'guideglass';
+  name: string;
+  summary: string;
+  details: string[];
+  role: string;
+  stack: string[];
+  links: Link[];
+}
+
+export interface Experience { org: string; role: string; dates: string; text: string }
+export interface SkillGroup { name: string; items: string[] }
+export interface Research {
+  id: string;
+  title: string;
+  role: string;
+  venue: string;
+  text: string;
+  award?: string;
+  links: Link[];
+}
+
+export const site = {
+  name: 'Hruday Nara',
+  intro: 'I study computer science at Carnegie Mellon and build AI systems people can actually use.',
+  title: 'Hruday Nara, software and AI engineer at Carnegie Mellon',
+  description:
+    'Hruday Nara builds AI systems people can use. Dig down through shipped projects, team work and published research.',
+  contactLine: "I'm looking for software and AI engineering roles, and I'm always up for talking research.",
+  email: { label: 'Email', href: 'mailto:hrudayiitb@gmail.com' } satisfies Link,
+  github: { label: 'GitHub', href: 'https://github.com/hnaracodes' } satisfies Link,
+  linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sai-hruday-nara' } satisfies Link,
+};
+
+export const projects: Project[] = [
+  {
+    id: 'syncode',
+    name: 'SynCode',
+    summary: 'Share one live AI coding session with your whole team.',
+    details: [
+      'Everyone opens the same link, watches the same agent work, and can step in to redirect it mid-task.',
+      'When the agent tries something risky, anyone in the room can block it, and the agent adapts to the reason they give.',
+      'More than 20 people have used it, including student teams at CMU.',
+    ],
+    role: 'Creator',
+    stack: ['TypeScript', 'Electron', 'WebSockets', 'Claude Agent SDK'],
+    links: [
+      { label: 'Read the code', href: 'https://github.com/hnaracodes/Nexus' },
+      {
+        label: 'Open the live app',
+        href: 'https://dltozz9cdhnjh.cloudfront.net/',
+        note: 'Starting a room needs an Anthropic API key.',
+      },
+    ],
+  },
+  {
+    id: 'guideglass',
+    name: 'GuideGlass',
+    summary: 'Camera-only smart glasses that help visually impaired people get around.',
+    details: [
+      'The glasses give turn-by-turn directions and warn about obstacles using nothing but a camera.',
+      'Hazard alerts run on the device in under 100 ms. They never wait behind the slower cloud model, so a warning arrives before the hazard does.',
+      'I led AI development and a team of 6 engineers, and we tested it with 6 users.',
+    ],
+    role: 'R&D lead',
+    stack: ['Kotlin', 'ML Kit', 'MiDaS V2', 'Gemini Live', 'Maps SDK'],
+    links: [{ label: 'Read the code', href: 'https://github.com/hnaracodes/GuideGlass' }],
+  },
+];
+
+export const experience: Experience[] = [
+  {
+    org: 'Carnegie Mellon Racing',
+    role: 'Driverless team',
+    dates: 'Fall 2026 to now',
+    text: 'I work on the autonomous race car, improving offline SLAM and correcting cone colors for path planning.',
+  },
+  {
+    org: 'ScottyLabs',
+    role: 'Labrador committee',
+    dates: 'Fall 2026 to now',
+    text: "I'm co-building BusyTartan, which shows how crowded places on campus are. A Raspberry Pi counts people on the device with YOLO, and Flutter and web apps show the result.",
+  },
+  {
+    org: 'LG Hacks',
+    role: 'Founder and lead organizer',
+    dates: 'March 2024 to October 2025',
+    text: 'I started a student hackathon that drew more than 400 people across 2 events. I led 8 organizers and we raised over $10K for each one.',
+  },
+];
+
+export const skills: SkillGroup[] = [
+  { name: 'Languages', items: ['Python', 'Java', 'C', 'Kotlin', 'TypeScript/JavaScript', 'SQL'] },
+  {
+    name: 'AI and ML',
+    items: ['PyTorch', 'TensorFlow', 'scikit-learn', 'YOLO', 'RAG', 'LoRA', 'Quantization', 'LangGraph', 'MCP'],
+  },
+  {
+    name: 'Apps and infrastructure',
+    items: ['Electron', 'Flutter', 'Android', 'Next.js', 'FastAPI', 'WebSockets', 'Redis', 'PostgreSQL', 'Docker', 'Modal', 'Linux', 'Git'],
+  },
+];
+
+export const research: Research[] = [
+  {
+    id: 'chaos',
+    title: 'Predicting chaotic systems from their starting point',
+    role: 'Second author, led a 10-person team',
+    venue: 'ICBBT 2025, IEEE Xplore',
+    text: 'I designed the time-step framework the paper is built on. It predicts where a chaotic system will go from its initial conditions alone, with no history of how it moved. Error stayed under 0.05 RMSE for 52 steps on multi-pendulum systems and 65 steps on Mackey-Glass blood cell production dynamics.',
+    award: 'Best Oral Presentation, top 8 of 200+ submissions',
+    links: [
+      { label: 'Read it on IEEE Xplore', href: 'https://ieeexplore.ieee.org/document/11276693' },
+      { label: 'Read the arXiv preprint', href: 'https://arxiv.org/abs/2504.13453' },
+    ],
+  },
+  {
+    id: 'llama-emotion',
+    title: 'Llama-Emotion: a spiking amygdala for a language model',
+    role: 'Independent project',
+    venue: '2026',
+    text: "A small spiking network steers the tone of a frozen Llama 3.2 1B through its hidden states, with no change to the prompt. It beat activation steering of equal strength in 5 of 6 comparisons and lost none.",
+    links: [{ label: 'Read the code', href: 'https://github.com/hnaracodes/Llama-Emotion' }],
+  },
+  {
+    id: 'spud',
+    title: 'Where computer-use agents cross the line',
+    role: 'Researcher, SPUD Lab',
+    venue: 'Carnegie Mellon, September 2026 to now',
+    text: "I study when AI agents that control a computer overstep someone's privacy. I'm also helping build the lab's sandbox, where people approve an agent's actions before they run.",
+    links: [],
+  },
+  {
+    id: 'xu',
+    title: 'Generating MRI scans from segmentation maps',
+    role: 'Researcher, Xu Lab',
+    venue: 'Carnegie Mellon, October 2026 to now',
+    text: "I'm developing a diffusion model that turns a segmentation map into a realistic MRI scan, trained without matched pairs.",
+    links: [],
+  },
+  {
+    id: 'fluorine',
+    title: 'Faster chemical shift predictions for fluorine',
+    role: 'Co-author',
+    venue: 'Artificial Intelligence Chemistry (Elsevier), 2024',
+    text: 'I trained and tuned 13 models on 501 compounds. They cut a calculation that takes hundreds of seconds down to milliseconds, with an average error of 3.31 ppm.',
+    links: [{ label: 'Read the paper', href: 'https://www.sciencedirect.com/science/article/pii/S2949747724000368' }],
+  },
+];
