@@ -70,6 +70,14 @@ describe('content', () => {
     expect(cmr.stack).toEqual(expect.arrayContaining(['ROS 2', 'C++', 'GTSAM', 'PCL']));
   });
 
+  test('keeps the Llama-Emotion card short and plain', () => {
+    const llama = projects.find((p) => p.id === 'llama-emotion')!;
+    const words = [llama.summary, ...llama.details].join(' ');
+    expect(llama.details.length).toBeLessThanOrEqual(2);
+    expect(words).not.toMatch(/instead of|modeled on|the whole stack|—/i);
+    expect(words).toMatch(/5 of 6/);
+  });
+
   test('credits the chaos paper as second author', () => {
     expect(research[0].role).toMatch(/second author/i);
   });

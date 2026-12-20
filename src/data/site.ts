@@ -39,11 +39,10 @@ export const projects: Project[] = [
   {
     id: 'llama-emotion',
     name: 'Llama-Emotion',
-    summary: "Steers a language model's tone from inside the model instead of through the prompt.",
+    summary: 'A spiking "amygdala" that changes a language model\'s tone.',
     details: [
-      "A small spiking network, modeled on the brain's amygdala, turns the feeling of a conversation into a signal that nudges a frozen Llama 3.2 1B through its hidden states.",
-      'It beat activation steering of equal strength in 5 of 6 comparisons and lost none.',
-      'The whole stack runs on one consumer GPU, with the model quantized to 4 bits and a compressed KV cache.',
+      'I built a small spiking network that picks up the emotion in a conversation and nudges a frozen Llama 3.2 1B through its hidden states, without touching the prompt.',
+      'It beat activation steering of the same strength in 5 of 6 comparisons and lost none. Everything runs on one consumer GPU, with the model quantized to 4 bits.',
     ],
     role: 'Creator',
     stack: ['PyTorch', 'Spiking neural networks', 'bitsandbytes', 'Modal'],
