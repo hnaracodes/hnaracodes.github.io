@@ -24,7 +24,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
     describe(`${name}, JavaScript ${javaScriptEnabled ? 'on' : 'off'}`, () => {
       test('shows every section without sideways scrolling or errors', async () => {
         const { page, errors, close } = await open({ viewport, javaScriptEnabled });
-        for (const text of ['Hruday Nara', 'SynCode', 'GuideGlass', 'Carnegie Mellon Racing', 'LG Hacks', 'PyTorch', 'Predicting chaotic systems', 'Llama-Emotion', 'Xu Lab']) {
+        for (const text of ['Hruday Nara', 'Llama-Emotion', 'SynCode', 'GuideGlass', 'TPU kernels', 'heart model', 'Carnegie Mellon Racing', 'LG Hacks', 'PyTorch', 'Predicting chaotic systems', 'Llama-Emotion', 'Xu Lab']) {
           expect(await page.getByText(text).first().isVisible(), text).toBe(true);
         }
         for (const id of ['projects', 'experience', 'research', 'contact']) {

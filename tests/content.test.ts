@@ -27,12 +27,23 @@ describe('content', () => {
     expect(site.linkedin.href).toBe('https://www.linkedin.com/in/sai-hruday-nara');
   });
 
-  test('launches with SynCode first, then GuideGlass', () => {
-    expect(projects.map((p) => p.name)).toEqual(['SynCode', 'GuideGlass']);
+  test('leads with Llama-Emotion, then SynCode and GuideGlass', () => {
+    expect(projects.map((p) => p.name)).toEqual(['Llama-Emotion', 'SynCode', 'GuideGlass']);
+  });
+
+  test('lists each piece of work once', () => {
+    expect(research.map((r) => r.id)).not.toContain('llama-emotion');
+  });
+
+  test('marks the TPU kernel work and the cardiac twin as ongoing, and claims no results for them', () => {
+    const ongoing = research.filter((r) => r.ongoing);
+    expect(ongoing.map((r) => r.id)).toEqual(['tpu', 'cardiac']);
+    expect(ongoing[1].text).toMatch(/no results yet/i);
+    expect(ongoing[0].links[0].href).toBe('https://github.com/Art4v/gemma-hackathon-research');
   });
 
   test('warns that the SynCode live app needs an API key', () => {
-    const live = projects[0].links.find((l) => l.href.includes('cloudfront.net'));
+    const live = projects.find((p) => p.id === 'syncode')!.links.find((l) => l.href.includes('cloudfront.net'));
     expect(live?.note).toMatch(/API key/);
   });
 

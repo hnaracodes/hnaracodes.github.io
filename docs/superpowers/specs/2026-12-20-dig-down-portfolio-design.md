@@ -54,6 +54,7 @@ A hotbar stays visible and jumps to: 1 Projects, 2 Experience, 3 Research, 4 Con
 
 | Project | Copy basis | Links |
 |---|---|---|
+| Llama-Emotion (first, at Hruday's request on 2026-12-20) | Spiking amygdala steers a frozen Llama 3.2 1B through hidden states; beat equal-strength activation steering 5 of 6 with no losses; runs on one consumer GPU at 4 bits. | Code: https://github.com/hnaracodes/Llama-Emotion |
 | SynCode | Desktop and web app where several people share one live AI coding session and approve or deny risky tool calls together. Used by 20+ people, including CMU teams. Role: creator (the commit history shows only Hruday's accounts). TypeScript, Electron, WebSockets, Claude Agent SDK. | Watch: short recording · Live app: https://dltozz9cdhnjh.cloudfront.net/ · Code: https://github.com/hnaracodes/Nexus |
 | GuideGlass | Camera-only navigation glasses for visually impaired people. Led AI development and a 6-person engineering team. Kept a sub-100 ms on-device hazard path separate from slower cloud reasoning, so alerts never queue. Tested with 6 users. Kotlin, ML Kit, MiDaS V2, Gemini Live. | Code: https://github.com/hnaracodes/GuideGlass |
 
@@ -74,7 +75,8 @@ The repository is named Nexus but the product name is SynCode; the site says Syn
 ### Caverns: research
 
 - **Chaotic dynamics, ICBBT 2025 (IEEE Xplore).** Second author. Designed the time-step framework for predicting chaotic systems from initial conditions; RMSE below 0.05 over 52 steps on multi-pendulum systems and 65 steps on Mackey-Glass blood cell production dynamics. Led a 10-person team. Best Oral Presentation Award, top 8 of 200+. Links: https://ieeexplore.ieee.org/document/11276693 and https://arxiv.org/abs/2504.13453
-- **Llama-Emotion.** A spiking "amygdala" that steers a frozen Llama 3.2 1B through its hidden states instead of the prompt. Beat norm-matched activation steering in 5 of 6 comparisons with no losses. Link: https://github.com/hnaracodes/Llama-Emotion
+- **TPU kernels, ongoing.** Team of 3 fine-tuning a small Gemma model to write Pallas TPU kernels, tested on JAXBench; Hruday built the grading oracle. Link: https://github.com/Art4v/gemma-hackathon-research
+- **Cardiac digital twin, ongoing.** Patient-calibrated heart model for drug-induced QT change. No results yet; private repo, no link.
 - **SPUD Lab, CMU**, Sept 2026 to present: where computer-use agents cross users' privacy boundaries, and a sandboxed harness where users approve actions first.
 - **Xu Lab, CMU**, Oct 2026 to present: unpaired diffusion model that generates MRI scans from segmentation maps.
 - **19F chemical shifts, Artificial Intelligence Chemistry (Elsevier), 2024.** Training, feature engineering and tuning for 13 models on 501 compounds; 3.31 ppm MAE. Link: https://www.sciencedirect.com/science/article/pii/S2949747724000368

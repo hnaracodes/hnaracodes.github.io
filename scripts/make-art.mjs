@@ -584,6 +584,71 @@ const MINER = [
 }
 
 {
+  const a = new Art(160, 90);
+  a.rect(0, 0, 160, 90, '#231d36');
+  for (let y = 0; y < 90; y += 6) a.rect(0, y, 160, 1, '#2a2340');
+  // Spike trains coming in
+  a.rect(8, 18, 46, 52, INK);
+  a.rect(10, 20, 42, 48, '#17233f');
+  const r = rng(9);
+  [['#f08be0', 0.32], ['#55e0c8', 0.2], ['#ffd75e', 0.26], ['#f08be0', 0.14]].forEach(([c, p], row) => {
+    const y = 24 + row * 11;
+    a.rect(12, y + 7, 38, 1, '#2c3f6b');
+    for (let x = 13; x < 49; x += 2) if (r() < p) a.rect(x, y, 1, 7, c);
+  });
+  for (let x = 56; x < 74; x += 3) a.rect(x, 44, 2, 2, '#55e0c8');
+  a.rect(74, 42, 2, 6, '#55e0c8');
+  a.rect(76, 43, 1, 4, '#55e0c8');
+  // The llama, drawn at 2x
+  const LLAMA = [
+    '......KK....KK.........',
+    '.....KWK...KWK.........',
+    '.....KPWK..KPWK........',
+    '.....KPWK..KPWK........',
+    '....KWWWKKKWWWK........',
+    '...KWWWWWWWWWWWK.......',
+    '..KWWWWWWWWWWWWWK......',
+    '..KWWWWWWWWKKWWWWK.....',
+    '..KWWWWWWWWKEWWWWWK....',
+    '..KwWWWWWWWWWWWWWWWK...',
+    '..KwWWWWWWWWWWWWWWWWKK.',
+    '..KwWWWWWWWWWWWWWWWWWWK',
+    '..KwwWWWWWWWWWWWWWWWNNK',
+    '...KwWWWWWWWWWWWWWWWWWK',
+    '...KwWWWWWWWWWKKKWWWWK.',
+    '...KwWWWWWWWWK...KKKK..',
+    '...KwWWWWWWWK..........',
+    '...KwwWWWWWWK..........',
+    '..KwwwWWWWWWWK.........',
+    '..KwwwWWWWWWWK.........',
+    '.KwwwwWWWWWWWWK........',
+    '.KwwwwWWWWWWWWK........',
+  ];
+  const LP = { K: INK, W: '#f3e8d2', w: '#cfbb98', P: '#e7a3a3', E: INK, N: '#8a6a55' };
+  LLAMA.forEach((row, y) => [...row].forEach((ch, x) => ch !== '.' && a.rect(78 + x * 2, 22 + y * 2, 2, 2, LP[ch])));
+  a.rect(78, 66, 32, 24, '#6b442e');
+  a.rect(78, 66, 32, 2, '#a06a3c');
+  // Moods coming out
+  const bubble = (x, y, w, h) => {
+    a.rect(x, y, w, h, INK);
+    a.rect(x + 1, y + 1, w - 2, h - 2, '#fffdf3');
+    a.rect(x - 3, y + h - 6, 4, 3, '#fffdf3');
+    a.rect(x - 4, y + h - 4, 2, 2, INK);
+  };
+  bubble(124, 12, 28, 24);
+  a.blob(137.5, 23.5, 8, 8, '#ffd75e');
+  a.rect(134, 20, 2, 3, INK);
+  a.rect(140, 20, 2, 3, INK);
+  a.rect(133, 26, 2, 1, INK);
+  a.rect(135, 27, 6, 1, INK);
+  a.rect(141, 26, 2, 1, INK);
+  bubble(124, 44, 28, 24);
+  a.sprite(['.PP.PP.', 'PPPPPPP', 'PPPPPPP', '.PPPPP.', '..PPP..', '...P...'], { P: '#f08be0' }, 135, 52);
+  a.sprite(['.PP.PP.', 'PPPPPPP', 'PPPPPPP', '.PPPPP.', '..PPP..', '...P...'], { P: '#f08be0' }, 135, 53);
+  a.save('llama-emotion-illustration');
+}
+
+{
   const fav = new Art(32, 32);
   const m = new Art(14, 22);
   m.sprite(MINER.slice(0, 10), P);

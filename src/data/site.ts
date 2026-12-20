@@ -1,7 +1,7 @@
 export interface Link { label: string; href: string; note?: string }
 
 export interface Project {
-  id: 'syncode' | 'guideglass';
+  id: 'llama-emotion' | 'syncode' | 'guideglass';
   name: string;
   summary: string;
   details: string[];
@@ -19,6 +19,7 @@ export interface Research {
   venue: string;
   text: string;
   award?: string;
+  ongoing?: boolean;
   links: Link[];
 }
 
@@ -35,6 +36,19 @@ export const site = {
 };
 
 export const projects: Project[] = [
+  {
+    id: 'llama-emotion',
+    name: 'Llama-Emotion',
+    summary: "Steers a language model's tone from inside the model instead of through the prompt.",
+    details: [
+      "A small spiking network, modeled on the brain's amygdala, turns the feeling of a conversation into a signal that nudges a frozen Llama 3.2 1B through its hidden states.",
+      'It beat activation steering of equal strength in 5 of 6 comparisons and lost none.',
+      'The whole stack runs on one consumer GPU, with the model quantized to 4 bits and a compressed KV cache.',
+    ],
+    role: 'Creator',
+    stack: ['PyTorch', 'Spiking neural networks', 'bitsandbytes', 'Modal'],
+    links: [{ label: 'Read the code', href: 'https://github.com/hnaracodes/Llama-Emotion' }],
+  },
   {
     id: 'syncode',
     name: 'SynCode',
@@ -117,12 +131,22 @@ export const research: Research[] = [
     ],
   },
   {
-    id: 'llama-emotion',
-    title: 'Llama-Emotion: a spiking amygdala for a language model',
+    id: 'tpu',
+    title: 'Teaching a small model to write TPU kernels',
+    role: 'Team of 3',
+    venue: 'Started November 2026',
+    ongoing: true,
+    text: "We're fine-tuning a small Gemma model to turn plain JAX code into Pallas kernels that run correctly and fast on real TPUs. I built the oracle that grades every kernel: it has to compile, match the reference on 3 seeds and reach at least 0.7x the speed of XLA. We'll test it on JAXBench against the untrained model.",
+    links: [{ label: 'Read the code', href: 'https://github.com/Art4v/gemma-hackathon-research' }],
+  },
+  {
+    id: 'cardiac',
+    title: 'A patient-specific heart model for drug safety',
     role: 'Personal project',
-    venue: '2026',
-    text: "A small spiking network steers the tone of a frozen Llama 3.2 1B through its hidden states, with no change to the prompt. It beat activation steering of equal strength in 5 of 6 comparisons and lost none.",
-    links: [{ label: 'Read the code', href: 'https://github.com/hnaracodes/Llama-Emotion' }],
+    venue: 'Started September 2026',
+    ongoing: true,
+    text: "I'm building a model of the heart's electrical activity, calibrated to each person's ECG, to test whether it predicts how a drug changes their QT interval better than the standard population model. It's early, so there are no results yet.",
+    links: [],
   },
   {
     id: 'spud',

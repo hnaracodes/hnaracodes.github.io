@@ -1,8 +1,9 @@
 ---
 import { guideglassPhoto, syncodePoster, syncodeVideo } from '../lib/media';
-interface Props { id: 'syncode' | 'guideglass' }
+interface Props { id: 'llama-emotion' | 'syncode' | 'guideglass' }
 const { id } = Astro.props;
 const illustration = {
+  'llama-emotion': 'Pixel art of a llama receiving spike signals and answering in different moods',
   syncode: 'Pixel art of three people in front of one shared screen of code, with a prompt to block the next step',
   guideglass: 'Pixel art of a person with a cane whose smart glasses spot a traffic cone on the path ahead',
 }[id];
@@ -17,6 +18,8 @@ const illustration = {
     </Fragment>
   ) : id === 'guideglass' && guideglassPhoto ? (
     <img src={guideglassPhoto} alt="GuideGlass smart glasses in use" width="1280" height="720" loading="lazy" />
+  ) : id === 'llama-emotion' ? (
+    <img class="pixel" src="/art/llama-emotion-illustration.png" alt={illustration} width="160" height="90" loading="lazy" />
   ) : (
     <Fragment>
       <img class="pixel" src={`/art/${id}-illustration.png`} alt={illustration} width="160" height="90" loading="lazy" />

@@ -5,6 +5,7 @@ const { item } = Astro.props;
 ---
 <article class:list={['panel', 'paper', { featured: item.id === 'chaos' }]}>
   <div class="paper-text">
+    {item.ongoing && <p class="badge">Ongoing</p>}
     <h3>{item.title}</h3>
     <p class="meta">{item.role}<br />{item.venue}</p>
     {item.award && <p class="award">{item.award}</p>}
