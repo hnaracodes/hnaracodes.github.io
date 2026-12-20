@@ -68,3 +68,17 @@ for (const [name, viewport] of Object.entries(sizes)) {
     await close();
   });
 }
+
+test('the skip link stays hidden while scrolling and appears on Tab', async () => {
+  const { page, close } = await open({ viewport: sizes.phone, reducedMotion: 'reduce' });
+  const skip = page.getByRole('link', { name: 'Skip to projects' });
+  const onScreen = () => skip.evaluate((el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.bottom > 0 && r.top < innerHeight; });
+  for (const y of [0, 1500, 3000, 6000]) {
+    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
+    expect(await onScreen(), `at ${y}`).toBe(false);
+  }
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await page.keyboard.press('Tab');
+  expect(await onScreen()).toBe(true);
+  await close();
+});

@@ -60,6 +60,16 @@ describe('content', () => {
     expect(research.find((r) => r.id === 'xu')!.text).toMatch(/cryo-ET.*protein/);
   });
 
+  test('describes the racing work in plain words and names its stack', () => {
+    const cmr = experience.find((e) => e.org === 'Carnegie Mellon Racing')!;
+    const words = [cmr.text, ...(cmr.points ?? [])].join(' ');
+    expect(words).toMatch(/LiDAR/);
+    expect(words).toMatch(/lag/i);
+    expect(words).toMatch(/50%/);
+    expect(words).not.toMatch(/deskew|JCBB|min-point/i);
+    expect(cmr.stack).toEqual(expect.arrayContaining(['ROS 2', 'C++', 'GTSAM', 'PCL']));
+  });
+
   test('credits the chaos paper as second author', () => {
     expect(research[0].role).toMatch(/second author/i);
   });

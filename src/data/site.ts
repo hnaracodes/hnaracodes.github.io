@@ -10,7 +10,7 @@ export interface Project {
   links: Link[];
 }
 
-export interface Experience { org: string; role: string; dates: string; text: string }
+export interface Experience { org: string; role: string; dates: string; text: string; points?: string[]; stack?: string[] }
 export interface SkillGroup { name: string; items: string[] }
 export interface Research {
   id: string;
@@ -89,7 +89,13 @@ export const experience: Experience[] = [
     org: 'Carnegie Mellon Racing',
     role: 'Driverless team',
     dates: 'Fall 2026 to now',
-    text: 'I work on the autonomous race car, improving offline SLAM and correcting cone colors for path planning.',
+    text: 'I work on how the autonomous race car sees the track and plans its path.',
+    points: [
+      "I'm making the LiDAR filtering much better at telling the ground apart from cones, and one change cut its error in half (50%).",
+      "I'm fixing LiDAR lag. A sweep takes time, so at speed the car has already moved before it finishes and cones show up smeared or late. I'm correcting each point for the car's motion and cutting delays, so the planner sees cones where they really are.",
+      'I improved SLAM, which builds the map of cones, so it agrees on cone colors and shows why it matches cones the way it does. I also cut the car’s wobble by lining up rows of cones on the skidpad.',
+    ],
+    stack: ['ROS 2', 'C++', 'GTSAM', 'PCL', 'Eigen', 'Hesai LiDAR'],
   },
   {
     org: 'ScottyLabs',

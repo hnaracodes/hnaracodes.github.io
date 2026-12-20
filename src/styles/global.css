@@ -29,8 +29,8 @@ a:hover { color: #fff; }
 :focus-visible { outline: 4px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 10px var(--ink); }
 h1, h2, h3, h4, .slot, .button { font-family: var(--display); font-weight: 400; line-height: 1.05; text-wrap: balance; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: fixed; z-index: 30; left: 12px; top: -80px; padding: 12px 18px; background: var(--ink); color: #fff; }
-.skip:focus { top: 12px; }
+.skip { position: fixed; z-index: 30; left: 12px; top: 12px; padding: 12px 18px; background: var(--ink); color: #fff; }
+.skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wrap { width: var(--page); margin-inline: auto; position: relative; }
 
 /* Pixel-cornered slab, shared by panels, buttons and hotbar slots */
@@ -148,6 +148,10 @@ a.button-main:hover { background: #fff; color: var(--ink); }
 .item dt { flex: 0 0 5.2em; color: #9fe3b0; }
 
 .entry { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 8px 32px; }
+.points { margin-top: 12px; display: grid; gap: 10px; }
+.points li { position: relative; padding-left: 22px; max-width: 64ch; }
+.points li::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 8px; height: 8px; background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
+.entry .item { margin-top: 16px; }
 .skills { margin-top: 32px; }
 .skill-group { margin-top: 20px; }
 .skill-group h4 { font-size: 1.4375rem; color: #9fe3b0; }

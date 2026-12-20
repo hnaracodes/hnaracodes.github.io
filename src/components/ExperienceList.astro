@@ -8,7 +8,11 @@ import { experience } from '../data/site';
         <h3>{e.org}</h3>
         <p class="meta">{e.role}<br />{e.dates}</p>
       </header>
-      <p>{e.text}</p>
+      <div>
+        <p>{e.text}</p>
+        {e.points && <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>}
+        {e.stack && <dl class="item"><div><dt>Built with</dt><dd>{e.stack.join(', ')}</dd></div></dl>}
+      </div>
     </article>
   ))}
 </div>
