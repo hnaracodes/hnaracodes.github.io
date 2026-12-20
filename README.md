@@ -36,6 +36,26 @@ Drop these into `public/`. The page picks them up by name, with no code changes.
 - `npm run test:browser`: the real page in Chrome, on desktop and phone sizes
 - `npm run check`: types
 
+## Before you add the GuideGlass photo
+
+Phone photos often store where they were taken. Export a copy without it: in Photos, choose File, then Export, and turn off location information.
+
 ## Launch
 
-`.github/workflows/deploy.yml` publishes to GitHub Pages on every push to `main`, and stops if a launch file is missing. `hnaracodes.github.io` currently serves the old site straight from its `main` branch, so before the first push, go to the repository's Settings, then Pages, and set the source to GitHub Actions.
+This folder and `hnaracodes.github.io` don't share any history yet, so a plain push will be refused. Don't force-push, because that erases the old site's history. Instead:
+
+1. Add the files listed above, check that `npm run check:release` passes, then commit them on `build/dig-down`.
+2. On GitHub, open the `hnaracodes.github.io` repository and go to Settings, then Pages. Set the source to GitHub Actions. The old site stays up until the first new deploy finishes.
+3. Run this here:
+
+   ```
+   git switch main
+   git merge build/dig-down
+   git remote add origin https://github.com/hnaracodes/hnaracodes.github.io.git
+   git fetch origin
+   git merge origin/main --allow-unrelated-histories -s ours -m "Replace the old site, keep its history"
+   git push origin main
+   ```
+
+   `-s ours` keeps this site's files exactly as they are and records the old site as history.
+4. The push runs `.github/workflows/deploy.yml`, which tests, checks the launch files, builds and publishes. Watch it under the repository's Actions tab.

@@ -24,7 +24,7 @@ export interface Research {
 
 export const site = {
   name: 'Hruday Nara',
-  intro: 'I study computer science at Carnegie Mellon and build AI systems people can actually use.',
+  intro: 'I study computer science at Carnegie Mellon, class of 2030, and build AI systems people can actually use.',
   title: 'Hruday Nara, software and AI engineer at Carnegie Mellon',
   description:
     'Hruday Nara builds AI systems people can use. Dig down through shipped projects, team work and published research.',
@@ -58,10 +58,10 @@ export const projects: Project[] = [
   {
     id: 'guideglass',
     name: 'GuideGlass',
-    summary: 'Camera-only smart glasses that help visually impaired people get around.',
+    summary: 'Camera-based smart glasses that help visually impaired people get around.',
     details: [
-      'The glasses give turn-by-turn directions and warn about obstacles using nothing but a camera.',
-      'Hazard alerts run on the device in under 100 ms. They never wait behind the slower cloud model, so a warning arrives before the hazard does.',
+      'They spot obstacles with just a camera and give turn-by-turn walking directions.',
+      'Hazard alerts run on the device in under 100 ms, so they never wait behind the slower cloud model.',
       'I led AI development and a team of 6 engineers, and we tested it with 6 users.',
     ],
     role: 'R&D lead',
@@ -109,8 +109,8 @@ export const research: Research[] = [
     title: 'Predicting chaotic systems from their starting point',
     role: 'Second author, led a 10-person team',
     venue: 'ICBBT 2025, IEEE Xplore',
-    text: 'I designed the time-step framework the paper is built on. It predicts where a chaotic system will go from its initial conditions alone, with no history of how it moved. Error stayed under 0.05 RMSE for 52 steps on multi-pendulum systems and 65 steps on Mackey-Glass blood cell production dynamics.',
-    award: 'Best Oral Presentation, top 8 of 200+ submissions',
+    text: 'I designed the time-step framework for predicting where a chaotic system will go from its initial conditions alone, with no history of how it moved. Error stayed under 0.05 RMSE for 52 steps on multi-pendulum systems and 65 steps on Mackey-Glass blood cell production dynamics.',
+    award: 'Best Oral Presentation, top 8 of 200+',
     links: [
       { label: 'Read it on IEEE Xplore', href: 'https://ieeexplore.ieee.org/document/11276693' },
       { label: 'Read the arXiv preprint', href: 'https://arxiv.org/abs/2504.13453' },
@@ -119,7 +119,7 @@ export const research: Research[] = [
   {
     id: 'llama-emotion',
     title: 'Llama-Emotion: a spiking amygdala for a language model',
-    role: 'Independent project',
+    role: 'Personal project',
     venue: '2026',
     text: "A small spiking network steers the tone of a frozen Llama 3.2 1B through its hidden states, with no change to the prompt. It beat activation steering of equal strength in 5 of 6 comparisons and lost none.",
     links: [{ label: 'Read the code', href: 'https://github.com/hnaracodes/Llama-Emotion' }],
@@ -127,7 +127,7 @@ export const research: Research[] = [
   {
     id: 'spud',
     title: 'Where computer-use agents cross the line',
-    role: 'Researcher, SPUD Lab',
+    role: 'Undergraduate researcher, SPUD Lab',
     venue: 'Carnegie Mellon, September 2026 to now',
     text: "I study when AI agents that control a computer overstep someone's privacy. I'm also helping build the lab's sandbox, where people approve an agent's actions before they run.",
     links: [],
@@ -135,7 +135,7 @@ export const research: Research[] = [
   {
     id: 'xu',
     title: 'Generating MRI scans from segmentation maps',
-    role: 'Researcher, Xu Lab',
+    role: 'Undergraduate researcher, Xu Lab',
     venue: 'Carnegie Mellon, October 2026 to now',
     text: "I'm developing a diffusion model that turns a segmentation map into a realistic MRI scan, trained without matched pairs.",
     links: [],
@@ -145,7 +145,7 @@ export const research: Research[] = [
     title: 'Faster chemical shift predictions for fluorine',
     role: 'Co-author',
     venue: 'Artificial Intelligence Chemistry (Elsevier), 2024',
-    text: 'I trained and tuned 13 models on 501 compounds. They cut a calculation that takes hundreds of seconds down to milliseconds, with an average error of 3.31 ppm.',
+    text: 'I trained and tuned 13 models on 501 compounds. The best one had an average error of 3.31 ppm and cut a calculation that takes hundreds of seconds down to milliseconds.',
     links: [{ label: 'Read the paper', href: 'https://www.sciencedirect.com/science/article/pii/S2949747724000368' }],
   },
 ];

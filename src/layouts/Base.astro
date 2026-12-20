@@ -30,7 +30,11 @@ const image = new URL('/social.png', Astro.site).href;
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Hruday Nara's name in pixel letters above a grassy field with a miner about to dig" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // If the digging script never arrives, show the finished shaft.
+      setTimeout(function () { var c = document.documentElement.classList; if (!c.contains('digging')) c.add('dug'); }, 4000);
+    </script>
   </head>
   <body><slot /></body>
 </html>

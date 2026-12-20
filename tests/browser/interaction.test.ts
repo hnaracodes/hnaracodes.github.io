@@ -65,7 +65,57 @@ describe('hotbar', () => {
   });
 });
 
+describe('keyboard', () => {
+  test('focus is never hidden behind the phone hotbar', async () => {
+    const { page, close } = await open({ reducedMotion: 'reduce', viewport: { width: 360, height: 740 } });
+    const seen: string[] = [];
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press('Tab');
+      const at = await page.evaluate(async () => {
+        for (let k = 0; k < 2; k++) await new Promise(requestAnimationFrame);
+        const el = document.activeElement!;
+        if (el === document.body) return null;
+        const bar = document.querySelector('[data-hotbar]')!;
+        return { name: el.textContent!.trim() || el.getAttribute('aria-label')!, hidden: !bar.contains(el) && el.getBoundingClientRect().bottom > bar.getBoundingClientRect().top };
+      });
+      if (!at) break;
+      seen.push(at.name);
+      expect(at.hidden, `${at.name} is behind the hotbar`).toBe(false);
+    }
+    expect(seen).toContain('Back to the surface');
+    await close();
+  });
+
+  test('number keys can be turned off, and stay off after a reload', async () => {
+    const { page, close } = await open({ reducedMotion: 'reduce' });
+    await page.getByRole('button', { name: 'Turn off number keys' }).click();
+    const before = await page.evaluate(() => scrollY);
+    await page.keyboard.press('1');
+    await settle(page);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await page.reload({ waitUntil: 'networkidle' });
+    await jump(page, 0);
+    await page.keyboard.press('3');
+    await settle(page);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.getByRole('button', { name: 'Turn on number keys' }).click();
+    await page.keyboard.press('1');
+    await settle(page);
+    expect(Math.abs(await page.locator('#projects').evaluate((el) => el.getBoundingClientRect().top))).toBeLessThan(140);
+    await close();
+  });
+});
+
 describe('digging', () => {
+  test('the finished shaft shows if the script never loads', async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.route('**/_astro/*.js', (route) => route.abort());
+    await page.goto(process.env.SITE_URL!);
+    await expect.poll(() => page.locator('.dirt-wall').evaluate((el) => getComputedStyle(el).visibility), { timeout: 8000 }).toBe('visible');
+    await context.close();
+  });
+
   test('leaves no blocks above the miner after a jump and a resize', async () => {
     const { page, close } = await open();
     await jump(page, 2500);

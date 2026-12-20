@@ -57,6 +57,34 @@ export function reach(target: Point, size: number, current: State): State {
   const y = target.y - pivot.y;
   const bend = Math.acos(Math.min(Math.hypot(x, y) / arm, 2) / 2);
   const aim = Math.atan2(x, y);
-  const side = current[1] >= current[0] ? 1 : -1;
+  const side = Math.sin(current[1] - current[0]) >= 0 ? 1 : -1; // keep the elbow bent the same way, even after spins
   return [aim - side * bend, aim + side * bend, 0, 0];
+}
+
+const GRIP = 34;
+
+export interface Grip { which: number; part: 'mid' | 'tip'; dx: number; dy: number }
+
+/** The ball nearest a press, from any of the poses, with where on the ball it was pressed. */
+export function grab(press: Point, size: number, poses: State[]): Grip | null {
+  let best: (Grip & { d: number }) | null = null;
+  poses.forEach((pose, which) => {
+    const balls = layout(pose, size);
+    for (const part of ['tip', 'mid'] as const) {
+      const ball = balls[part];
+      const d = Math.hypot(press.x - ball.x, press.y - ball.y);
+      if (d < GRIP && (!best || d < best.d)) best = { which, part, dx: press.x - ball.x, dy: press.y - ball.y, d };
+    }
+  });
+  if (!best) return null;
+  const { which, part, dx, dy } = best;
+  return { which, part, dx, dy };
+}
+
+/** Pose with the grabbed ball under the pointer, at rest. */
+export function pull(grip: Grip, pointer: Point, size: number, pose: State): State {
+  const target = { x: pointer.x - grip.dx, y: pointer.y - grip.dy };
+  if (grip.part === 'tip') return reach(target, size, pose);
+  const { pivot } = layout(pose, size);
+  return [Math.atan2(target.x - pivot.x, target.y - pivot.y), pose[1], 0, 0];
 }

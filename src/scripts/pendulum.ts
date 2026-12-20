@@ -1,4 +1,4 @@
-import { advance, layout, reach, START, type Point, type State } from '../lib/pendulum';
+import { advance, grab, layout, pull, START, type Grip, type Point, type State } from '../lib/pendulum';
 
 const NUDGE = 0.001; // radians between the two pendulums
 const COLORS = ['#f08be0', '#55e0c8'];
@@ -16,7 +16,7 @@ function setUp(root: HTMLElement) {
   let trails: Point[][] = [[], []];
   let running = false;
   let visible = false;
-  let dragging = false;
+  let held: Grip | null = null;
   let size = 0;
   let frame = 0;
   let last = 0;
@@ -111,24 +111,21 @@ function setUp(root: HTMLElement) {
     const box = canvas.getBoundingClientRect();
     return { x: e.clientX - box.left, y: e.clientY - box.top };
   };
-  const onBall = (p: Point) => {
-    const { mid, tip } = layout(pair[1], size);
-    return [mid, tip].some((b) => Math.hypot(b.x - p.x, b.y - p.y) < 34);
-  };
-
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || !onBall(at(e))) return;
-    dragging = true;
+    if (e.button !== 0) return;
+    held = grab(at(e), size, pair);
+    if (!held) return;
     canvas.setPointerCapture(e.pointerId);
-    hold([pair[1][0], pair[1][1], 0, 0]);
+    const [a1, a2] = pair[held.which];
+    hold([a1, a2, 0, 0]); // whichever one you grab, the other lines up with it
     root.classList.add('grabbing');
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (dragging) hold(reach(at(e), size, pair[1]));
+    if (held) hold(pull(held, at(e), size, pair[1]));
   });
   const release = () => {
-    if (!dragging) return;
-    dragging = false;
+    if (!held) return;
+    held = null;
     root.classList.remove('grabbing');
     running = true;
     nextReadout = 0;
@@ -137,7 +134,7 @@ function setUp(root: HTMLElement) {
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   // Only a touch that lands on a ball stops the page from scrolling.
-  canvas.addEventListener('touchstart', (e) => { if (onBall(at(e.touches[0]))) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('touchstart', (e) => { if (grab(at(e.touches[0]), size, pair)) e.preventDefault(); }, { passive: false });
 
   root.querySelector('[data-drop]')!.addEventListener('click', drop);
   root.querySelector('[data-reset]')!.addEventListener('click', () => hold(START));

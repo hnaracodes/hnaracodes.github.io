@@ -140,7 +140,7 @@ a.button-main:hover { background: #fff; color: var(--ink); }
 .project:nth-child(even) .project-side { order: 2; }
 .project h3 { font-size: clamp(2.625rem, 4.6vw, 3.5rem); color: var(--gold); }
 .summary { margin: 8px 0 16px; font-size: 1.25rem; line-height: 1.4; font-weight: 700; }
-.media img, .media video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink); box-shadow: 0 0 0 4px var(--ink); }
+.media img, .media video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: var(--ink); box-shadow: 0 0 0 4px var(--ink); }
 .media .pixel { image-rendering: pixelated; }
 .media figcaption { margin-top: 12px; font-size: 0.9375rem; color: var(--soft); }
 .item { margin-top: 20px; padding: 14px 18px; background: var(--panel-deep); }
@@ -195,6 +195,10 @@ button.button-main:hover { background: #fff; }
 .campfire::before { content: ''; position: absolute; inset: -110px; background: radial-gradient(closest-side, rgb(255 154 46 / 0.35), transparent); }
 .bedrock { min-height: 40svh; padding-block: 36px 60px; background: url(/art/ember.png) 0 0 / 512px; image-rendering: pixelated; }
 .bedrock .wrap { padding-left: calc(var(--shaft-w) + 48px); }
+.text-button { padding: 4px 0; background: none; box-shadow: none; color: var(--gold); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.text-button:hover { color: #fff; }
+.no-keys .slot kbd { display: none; }
+.bedrock p + p { margin-top: 8px; }
 .bedrock p { width: fit-content; padding: 4px 12px; background: #1f1520; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -212,15 +216,18 @@ button.button-main:hover { background: #fff; }
   .pendulum { max-width: 380px; }
   .entry { grid-template-columns: minmax(0, 1fr); }
   :root { --shaft-w: 96px; }
+  .miner { width: 28px; height: 44px; margin-left: -14px; }
+  .cloud-1 { right: -120px; top: 40%; }
   .layer > .wrap, .chamber .wrap, .bedrock .wrap { padding-left: calc(var(--shaft-w) + 28px); }
 }
 @media (max-width: 640px) {
   :root { --gutter: 12px; --shaft-w: 48px; --bar: 0px; }
+  html { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
   body { padding-bottom: 76px; background: #1f1520; }
-  .hotbar { top: auto; bottom: 0; background: var(--ink); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); pointer-events: auto; }
-  .hotbar ol { gap: 6px; }
+  .hotbar { top: auto; bottom: 0; background: var(--ink); padding: 8px 6px calc(8px + env(safe-area-inset-bottom)); pointer-events: auto; }
+  .hotbar ol { gap: 4px; }
   .hotbar li { flex: 1 1 0; min-width: 0; }
-  .slot { width: 100%; padding: 6px 0 5px; font-size: 1rem; box-shadow: inset 0 0 0 2px var(--edge); }
+  .slot { width: 100%; padding: 6px 0 5px; font-size: clamp(13px, 4vw, 15px); box-shadow: inset 0 0 0 2px var(--edge); }
   .slot img { width: 24px; height: 24px; }
   .slot kbd { display: none; }
   .sky { min-height: max(600px, 86svh); }
@@ -236,7 +243,6 @@ button.button-main:hover { background: #fff; }
   .panel { padding: 20px 18px; }
   .torch { left: 4px; transform: scale(0.75); transform-origin: left top; }
   .torch::before { width: 80px; height: 100px; left: -10px; top: -30px; }
-  .miner { width: 28px; height: 44px; margin-left: -14px; }
   .campfire { left: calc(var(--left) + 28px); width: 56px; height: 48px; background-size: 112px 48px; }
   .item div { display: block; }
   .item div + div { margin-top: 6px; }

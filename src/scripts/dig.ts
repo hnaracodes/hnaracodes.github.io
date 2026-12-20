@@ -34,10 +34,24 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
   const chamber = document.querySelector<HTMLElement>('[data-chamber]')!;
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
-  const patterns = new Map<ArtName, CanvasPattern>();
+  // Safari blurs a scaled pattern even with smoothing off, so each texture is
+  // enlarged once to device pixels and the pattern itself is never scaled up.
+  const patterns = new Map<ArtName, { zoom: number; pattern: CanvasPattern }>();
   const pattern = (name: ArtName) => {
-    if (!patterns.has(name)) patterns.set(name, ctx.createPattern(art[name], 'repeat')!);
-    return patterns.get(name)!;
+    const zoom = Math.max(1, Math.round(2 * view.dpr));
+    let made = patterns.get(name);
+    if (made?.zoom !== zoom) {
+      const img = art[name];
+      const big = document.createElement('canvas');
+      big.width = img.width * zoom;
+      big.height = img.height * zoom;
+      const bctx = big.getContext('2d')!;
+      bctx.imageSmoothingEnabled = false;
+      bctx.drawImage(img, 0, 0, big.width, big.height);
+      made = { zoom, pattern: ctx.createPattern(big, 'repeat')! };
+      patterns.set(name, made);
+    }
+    return made;
   };
 
   let view = { w: 0, h: 0, left: 0, ground: 0, depth: 0, floor: 0, shaftTop: 0, block: 32, cols: 5, zoom: 3, dpr: 1 };
@@ -60,7 +74,7 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
       depth: pageTop(chamber) - ground,
       floor: ground + world.offsetHeight,
       shaftTop: box.top + scrollY,
-      cols, block: box.width / cols, zoom: box.width >= 90 ? 3 : 2, dpr,
+      cols, block: box.width / cols, zoom: box.width >= 150 ? 3 : 2, dpr,
     };
     layers = ['dirt', 'stone', 'cavern', 'ember'].map((name) => ({ name, top: pageTop(world.querySelector(`.layer.${name}`)!) }));
     const w = Math.round(view.w * dpr);
@@ -121,8 +135,8 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     }
     ctx.clip();
     const paint = (name: ArtName, y: number, height: number) => {
-      const p = pattern(name);
-      p.setTransform(new DOMMatrix().translate(-left, y).scale(2));
+      const { pattern: p, zoom } = pattern(name);
+      p.setTransform(new DOMMatrix().translate(-left, y).scale(2 / zoom));
       ctx.fillStyle = p;
       ctx.fillRect(0, y, w, height);
     };
@@ -138,7 +152,7 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
 
   function drawMiner(depth: number) {
     const { zoom, w } = view;
-    const x = Math.round(w / 2 - 7 * zoom);
+    const x = Math.round(Math.max(2, Math.min(w / 2 - 7 * zoom, w - 24.5 * zoom))); // keep the pickaxe inside the shaft
     const y = Math.round(feet - 22 * zoom);
     const working = depth > 0 && depth < view.depth;
     const swing = working ? 0.5 - 0.5 * Math.cos((depth / view.block) * Math.PI * 2) : 0;

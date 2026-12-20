@@ -9,9 +9,12 @@ const illustration = {
 ---
 <figure class="media">
   {id === 'syncode' && syncodeVideo ? (
+    <Fragment>
     <video controls muted loop playsinline preload="none" poster={syncodePoster ?? '/art/syncode-illustration.png'} width="1280" height="720" aria-label="Screen recording of a SynCode room">
       <source src={syncodeVideo} type={syncodeVideo.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
     </video>
+    {!syncodePoster && <figcaption>The still is an illustration. Press play for the recording.</figcaption>}
+    </Fragment>
   ) : id === 'guideglass' && guideglassPhoto ? (
     <img src={guideglassPhoto} alt="GuideGlass smart glasses in use" width="1280" height="720" loading="lazy" />
   ) : (

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { advance, energy, rk4, type State } from '../src/lib/pendulum';
+import { advance, energy, grab, layout, pull, rk4, START, type State } from '../src/lib/pendulum';
 
 const DT = 1 / 240;
 const run = (s: State, seconds: number) => {
@@ -38,5 +38,37 @@ describe('double pendulum', () => {
     const s: State = [2, 2, 1, -1];
     expect(advance(s, 0)).toEqual(s);
     expect(advance(s, -5)).toEqual(s);
+  });
+});
+
+describe('dragging', () => {
+  const size = 340;
+  const apart: State[] = [[0.4, -1.2, 0, 0], [2.3, 2.75 + 4 * Math.PI, 0, 0]]; // the second has spun around twice
+
+  test('any of the four balls can be grabbed', () => {
+    apart.forEach((pose, which) => {
+      const { mid, tip } = layout(pose, size);
+      expect(grab(mid, size, apart)).toMatchObject({ which, part: 'mid' });
+      expect(grab(tip, size, apart)).toMatchObject({ which, part: 'tip' });
+    });
+  });
+
+  test('empty space cannot be grabbed', () => {
+    expect(grab({ x: 2, y: 2 }, size, apart)).toBeNull();
+  });
+
+  test('picking up a ball off-center does not move it', () => {
+    for (const pose of [...apart, START]) {
+      for (const part of ['mid', 'tip'] as const) {
+        const ball = layout(pose, size)[part];
+        const press = { x: ball.x + 7, y: ball.y - 5 };
+        const held = grab(press, size, [pose])!;
+        const after = layout(pull(held, press, size, pose), size);
+        for (const p of ['mid', 'tip'] as const) {
+          expect(after[p].x).toBeCloseTo(layout(pose, size)[p].x, 6);
+          expect(after[p].y).toBeCloseTo(layout(pose, size)[p].y, 6);
+        }
+      }
+    }
   });
 });

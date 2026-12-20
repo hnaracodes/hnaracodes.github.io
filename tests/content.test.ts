@@ -36,6 +36,15 @@ describe('content', () => {
     expect(live?.note).toMatch(/API key/);
   });
 
+  test('does not claim more than the linked repos and papers show', () => {
+    expect(all).not.toMatch(/nothing but a camera|camera-only|before the hazard does|paper is built on/i);
+    expect(research.find((r) => r.id === 'fluorine')!.text).toMatch(/best one .*3\.31 ppm/);
+  });
+
+  test('tells recruiters when Hruday graduates', () => {
+    expect(site.intro).toMatch(/2030/);
+  });
+
   test('credits the chaos paper as second author', () => {
     expect(research[0].role).toMatch(/second author/i);
   });

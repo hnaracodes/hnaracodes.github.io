@@ -103,7 +103,7 @@ The repository is named Nexus but the product name is SynCode; the site says Syn
 
 ## Accuracy rules
 
-- Say "second author" with no author total. The published list shows 11 names.
+- Say "second author" with no author total. IEEE lists 11 names and arXiv lists 10.
 - Do not imply Hruday led the 7-person chemistry team.
 - Mackey-Glass is "blood cell production dynamics", never "blood flow".
 - Racing work is offline SLAM, not online.

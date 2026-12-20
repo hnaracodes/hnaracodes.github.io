@@ -28,7 +28,7 @@ import { projects, research } from '../data/site';
     <section id="experience" class="layer stone" aria-labelledby="experience-title">
       <div class="wall stone-wall" aria-hidden="true"><i class="torch" style="top: 24%"></i><i class="torch" style="top: 74%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="experience-title">Teams I build with</h2><LootBlock text="You found another one. Scroll up and the blocks grow back, because the miner only follows where you are on the page." /></div>
+        <div class="layer-head"><h2 class="sign" id="experience-title">Teams I build with</h2><LootBlock text="You found a secret. Scroll up and the blocks grow back, because the miner only follows where you are on the page." /></div>
         <ExperienceList />
         <Skills />
         <img class="decor fossil" src="/art/fossil.png" width="60" height="60" alt="" loading="lazy" />
@@ -38,7 +38,7 @@ import { projects, research } from '../data/site';
     <section id="research" class="layer cavern" aria-labelledby="research-title">
       <div class="wall cavern-wall" aria-hidden="true"><i class="torch" style="top: 18%"></i><i class="torch" style="top: 52%"></i><i class="torch" style="top: 86%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="research-title">What I research</h2><LootBlock text="That's all three. The pendulums below take 240 physics steps for every second you watch." /></div>
+        <div class="layer-head"><h2 class="sign" id="research-title">What I research</h2><LootBlock text="You found a secret. The pendulums below take 240 physics steps for every second you watch." /></div>
         <div class="papers">
           {research.map((item) => <ResearchCard item={item}>{item.id === 'chaos' && <Pendulum />}</ResearchCard>)}
         </div>
@@ -53,6 +53,7 @@ import { projects, research } from '../data/site';
     <div class="wrap">
       <p>Inspired by Terraria, a game I like a lot. All the art here is original.</p>
       <p><a href="#top">Back to the surface</a></p>
+      <p class="needs-js">Keys 1 to 5 jump between sections. <button class="text-button" type="button" data-keys>Turn off number keys</button></p>
     </div>
   </footer>
   <script>
