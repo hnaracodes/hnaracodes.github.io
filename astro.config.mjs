@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://hnaracodes.github.io',
+  site: 'https://hnarabuilds.com',
   output: 'static',
   devToolbar: { enabled: false },
 });

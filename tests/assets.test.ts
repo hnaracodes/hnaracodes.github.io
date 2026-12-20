@@ -30,12 +30,18 @@ describe('findAsset', () => {
 describe('release check', () => {
   const run = () => spawnSync('node', ['scripts/check-release.mjs', dir], { encoding: 'utf8' });
 
-  test('fails and names every missing file', () => {
+  test('fails without the resume', () => {
     const r = run();
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/resume\.pdf/);
-    expect(r.stderr).toMatch(/media\/syncode\.mp4/);
-    expect(r.stderr).toMatch(/media\/guideglass\.jpg/);
+  });
+
+  test('passes with just the resume, and says which media is still missing', () => {
+    writeFileSync(join(dir, 'resume.pdf'), 'x');
+    const r = run();
+    expect(r.status).toBe(0);
+    expect(r.stdout).toMatch(/media\/syncode\.mp4/);
+    expect(r.stdout).toMatch(/media\/guideglass\.jpg/);
   });
 
   test('passes when the resume and both media files are there', () => {

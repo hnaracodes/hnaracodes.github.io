@@ -22,7 +22,7 @@ Drop these into `public/`. The page picks them up by name, with no code changes.
 | `media/syncode-poster.jpg` | Optional still shown before the recording plays |
 | `media/guideglass.jpg` (or `.png`, `.webp`) | GuideGlass photo, 16:9, about 1280x720 and under 300 KB |
 
-`npm run check:release` tells you what's still missing.
+`npm run check:release` stops a launch without the resume, and lists any media still missing.
 
 ## Change things
 
