@@ -1,8 +1,11 @@
 ---
-import '@fontsource/pixelify-sans/latin-500.css';
+import '@fontsource/jersey-15/latin-400.css';
 import '@fontsource/atkinson-hyperlegible/latin-400.css';
 import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import '../styles/global.css';
+import display from '@fontsource/jersey-15/files/jersey-15-latin-400-normal.woff2?url';
+import body from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
+import bold from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2?url';
 import { site } from '../data/site';
 
 const image = new URL('/social.png', Astro.site).href;
@@ -14,6 +17,7 @@ const image = new URL('/social.png', Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{site.title}</title>
     <meta name="description" content={site.description} />
+    {[display, bold, body].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <link rel="canonical" href={Astro.site} />
     <link rel="icon" type="image/png" href="/art/favicon.png" />
     <meta name="theme-color" content="#2f78bf" />

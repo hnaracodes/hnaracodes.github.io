@@ -55,8 +55,8 @@ describe('hotbar', () => {
     await close();
   });
 
-  test('marks Contact at the very bottom and nothing in the sky', async () => {
-    const { page, close } = await open({ reducedMotion: 'reduce' });
+  test.each([[1280, 800], [360, 740]])('marks Contact at the very bottom and nothing in the sky at %ix%i', async (width, height) => {
+    const { page, close } = await open({ reducedMotion: 'reduce', viewport: { width, height } });
     expect(await page.locator('[data-slot][aria-current]').count()).toBe(0);
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await settle(page);
@@ -86,6 +86,13 @@ describe('digging', () => {
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await settle(page);
     expect((await blocks(page)).filter((b) => b.solid)).toEqual([]);
+    await close();
+  });
+
+  test.each([[1280, 800], [820, 900], [360, 740]])('the miner lands on the campfire floor at %ix%i', async (width, height) => {
+    const { page, close } = await open({ reducedMotion: 'reduce', viewport: { width, height } });
+    const bottom = (sel: string) => page.locator(sel).evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(Math.abs((await bottom('[data-shaft] .miner')) - (await bottom('[data-chamber]')))).toBeLessThan(2);
     await close();
   });
 

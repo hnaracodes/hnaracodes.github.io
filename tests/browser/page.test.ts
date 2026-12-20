@@ -37,6 +37,10 @@ for (const [name, viewport] of Object.entries(sizes)) {
           expect(b.x + b.width).toBeLessThanOrEqual(viewport.width);
           expect(b.x).toBeGreaterThanOrEqual(0);
         }
+        for (const label of await page.locator('.slot > span').all()) {
+          const fits = await label.evaluate((el) => el.getBoundingClientRect().width <= el.closest('.slot')!.clientWidth - 4);
+          expect(fits, `${await label.textContent()} fits its slot`).toBe(true);
+        }
         expect(errors).toEqual([]);
         await close();
       });

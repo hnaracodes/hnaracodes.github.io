@@ -10,15 +10,18 @@ addEventListener('keydown', (e) => {
 });
 
 // Whatever crosses the middle of the screen is the current section.
-const sections = ['projects', 'experience', 'research', 'contact'];
+// The footer still counts as Contact.
+const places: [selector: string, slot: number | null][] = [
+  ['#top', null], ['#projects', 0], ['#experience', 1], ['#research', 2], ['#contact', 3], ['.bedrock', 3],
+];
 const watcher = new IntersectionObserver(
   (entries) => {
     const now = entries.find((e) => e.isIntersecting);
     if (!now) return;
     slots.forEach((s) => s.removeAttribute('aria-current'));
-    const index = sections.indexOf(now.target.id);
-    if (index >= 0) slot(index)?.setAttribute('aria-current', 'true');
+    const place = places.find(([selector]) => now.target.matches(selector))!;
+    if (place[1] !== null) slot(place[1])?.setAttribute('aria-current', 'true');
   },
   { rootMargin: '-50% 0px -50% 0px' },
 );
-['top', ...sections].forEach((id) => watcher.observe(document.getElementById(id)!));
+places.forEach(([selector]) => watcher.observe(document.querySelector(selector)!));

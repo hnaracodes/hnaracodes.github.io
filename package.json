@@ -14,11 +14,12 @@
     "test": "vitest run",
     "check": "astro check",
     "check:release": "node scripts/check-release.mjs",
-    "test:browser": "vitest run --config vitest.browser.config.ts"
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "social": "node scripts/make-social.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "5.3.1",
-    "@fontsource/pixelify-sans": "5.3.1",
+    "@fontsource/jersey-15": "5.3.1",
     "astro": "7.3.8"
   },
   "devDependencies": {
