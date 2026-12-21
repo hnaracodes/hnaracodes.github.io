@@ -25,7 +25,7 @@ export interface Research {
 
 export const site = {
   name: 'Hruday Nara',
-  intro: 'I study computer science at Carnegie Mellon, class of 2029, and build AI systems people can actually use.',
+  intro: 'I study computer science at Carnegie Mellon, class of 2030, and build AI systems people can actually use.',
   title: 'Hruday Nara, software and AI engineer at Carnegie Mellon',
   description:
     'Hruday Nara builds AI systems people can use. Dig down through shipped projects, team work and published research.',

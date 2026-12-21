@@ -53,7 +53,7 @@ describe('content', () => {
   });
 
   test('tells recruiters when Hruday graduates', () => {
-    expect(site.intro).toMatch(/class of 2029/);
+    expect(site.intro).toMatch(/class of 2030/);
   });
 
   test('includes the Xu Lab cryo-ET protein localization project', () => {
