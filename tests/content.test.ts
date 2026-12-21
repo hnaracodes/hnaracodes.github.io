@@ -52,8 +52,9 @@ describe('content', () => {
     expect(research.find((r) => r.id === 'fluorine')!.text).toMatch(/best one .*3\.31 ppm/);
   });
 
-  test('tells recruiters when Hruday graduates', () => {
-    expect(site.intro).toMatch(/class of 2030/);
+  test('says undergrad without a graduation year', () => {
+    expect(site.intro).toMatch(/undergrad/);
+    expect(site.intro).not.toMatch(/class of|20\d\d/i);
   });
 
   test('includes the Xu Lab cryo-ET protein localization project', () => {

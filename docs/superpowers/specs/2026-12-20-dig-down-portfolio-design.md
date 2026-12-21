@@ -4,7 +4,7 @@ Status: approved by Hruday on 2026-12-20. Must be live by 2026-12-22. Items mark
 
 ## Intent
 
-A personal site for Hruday Nara (CMU SCS, class of 2030) that helps land engineering roles, still stands out to research groups, and carries a real non-work interest: Terraria.
+A personal site for Hruday Nara (CMU SCS undergrad) that helps land engineering roles, still stands out to research groups, and carries a real non-work interest: Terraria.
 
 The page is one tall cross-section of a world. Scrolling digs down. Engineering is on the surface; research is in the caverns.
 
