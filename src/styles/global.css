@@ -86,7 +86,7 @@ a.button-main:hover { background: #fff; color: var(--ink); }
 
 /* ---------- ground ---------- */
 .world { position: relative; }
-.layer { position: relative; background-size: 512px; image-rendering: pixelated; padding-block: 72px 120px; }
+.layer { position: relative; background-size: 512px; image-rendering: pixelated; padding-block: 72px 176px; }
 .layer::before {
   content: ''; position: absolute; inset-inline: 0; top: -47px; height: 48px;
   background-size: 512px 48px; image-rendering: pixelated; pointer-events: none;
@@ -155,6 +155,26 @@ a.button-main:hover { background: #fff; color: var(--ink); }
 .skill-group ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .skill-group li { padding: 5px 12px; background: var(--panel-deep); box-shadow: inset 0 0 0 2px #47529f; }
 .decor { position: absolute; image-rendering: pixelated; }
+
+/* ---------- caves ---------- */
+/* Pockets in the rock where the cards leave ground showing: beside each sign,
+   in the band under each section, and in the margins when there's room. */
+.caves { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cave { position: absolute; image-rendering: pixelated; }
+.cave-head { top: 20px; right: calc(var(--left) + 32px); }
+.cave-foot { bottom: 52px; left: calc(var(--left) + var(--shaft-w) + 120px); }
+.cave-slit, .cave-wide { display: none; }
+.cave-l { top: 28%; }
+.cave-r { top: 58%; transform: scaleX(-1); }
+.cave-slit.cave-l { left: calc(var(--left) / 2 - 30px); }
+.cave-slit.cave-r { right: calc(var(--left) / 2 - 30px); }
+@media (min-width: 1240px) and (max-width: 1599px) { .cave-slit { display: block; } }
+@media (min-width: 1600px) {
+  .cave-wide { display: block; }
+  .cave-wide.cave-l { left: calc(var(--left) / 2 - 104px); }
+  .cave-wide.cave-r { right: calc(var(--left) / 2 - 160px); }
+}
+.cave-lava { top: 32px; right: calc(var(--left) + 24px); }
 .fossil { right: 12px; bottom: -92px; }
 
 .papers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
@@ -181,13 +201,6 @@ button { border: 0; border-radius: 0; cursor: pointer; }
 button.button:hover { background: #414a9c; }
 button.button-main:hover { background: #fff; }
 
-.loot button { position: relative; display: block; width: 64px; height: 64px; padding: 0; background: url(/art/loot.png) 0 0 / 64px; image-rendering: pixelated; box-shadow: 0 0 0 4px var(--ink); }
-.loot button:hover { filter: brightness(1.2); }
-.loot button:active { transform: translateY(2px); }
-.loot-crack { position: absolute; inset: 0; background: url(/art/cracks.png) 64px 0 / 192px 64px no-repeat; image-rendering: pixelated; }
-.loot [data-hits='1'] .loot-crack { background-position-x: 0; }
-.loot [data-hits='2'] .loot-crack { background-position-x: -128px; }
-.loot p { max-width: 36ch; padding: 12px 16px; background: var(--ink); color: #ffe9a0; line-height: 1.4; }
 
 /* ---------- bottom ---------- */
 .chamber { position: relative; min-height: max(380px, 60svh); background: url(/art/ember-wall.png) 0 0 / 256px; image-rendering: pixelated; display: flex; align-items: flex-end; }
@@ -195,7 +208,7 @@ button.button-main:hover { background: #fff; }
 .contact h2 { font-size: clamp(2.125rem, 4.2vw, 3rem); margin-bottom: 10px; }
 .campfire { position: absolute; z-index: 2; bottom: 0; left: calc(var(--left) + var(--shaft-w) - 44px); width: 84px; height: 72px; background: url(/art/campfire.png) 0 0 / 168px 72px; image-rendering: pixelated; }
 .campfire::before { content: ''; position: absolute; inset: -110px; background: radial-gradient(closest-side, rgb(255 154 46 / 0.35), transparent); }
-.bedrock { min-height: 40svh; padding-block: 36px 60px; background: url(/art/ember.png) 0 0 / 512px; image-rendering: pixelated; }
+.bedrock { position: relative; overflow: hidden; min-height: 40svh; padding-block: 36px 60px; background: url(/art/ember.png) 0 0 / 512px; image-rendering: pixelated; }
 .bedrock .wrap { padding-left: calc(var(--shaft-w) + 48px); }
 .text-button { padding: 4px 0; background: none; box-shadow: none; color: var(--gold); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .text-button:hover { color: #fff; }
@@ -239,7 +252,10 @@ button.button-main:hover { background: #fff; }
   .cabin { right: 2%; width: 128px; height: 100px; }
   .tree-1 { right: 36%; width: 108px; height: 156px; }
   .tree-2 { display: none; }
-  .layer:not(.ember) { padding-block: 48px 96px; }
+  .layer:not(.ember) { padding-block: 48px 160px; }
+  .cave-head { display: none; }
+  .cave-foot { bottom: 48px; left: calc(var(--left) + var(--shaft-w) + 14px); }
+  .cave-lava { top: auto; bottom: 16px; right: -80px; }
   .layer-head { flex-wrap: wrap; }
   .layer > .wrap, .chamber .wrap, .bedrock .wrap { padding-left: calc(var(--shaft-w) + 14px); padding-right: 4px; }
   .panel { padding: 20px 18px; }

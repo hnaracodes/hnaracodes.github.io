@@ -92,7 +92,11 @@ The repository is named Nexus but the product name is SynCode; the site says Syn
 
 **Double pendulum (centerpiece).** Hangs in the caverns beside the chaos paper. Visitors drag and release it. Two pendulums start a tiny angle apart, trace different colored paths and drift apart. One caption ties it to the paper. It is a real RK4 simulation of the physics, and must not be described as the paper's neural network. It starts with a button for keyboard users.
 
-**Breakable blocks.** A few marked blocks per layer break in a few clicks and reveal small extras, such as a fun fact. Nothing a recruiter needs is hidden there. State resets on reload.
+**Digging and building.** Scrolling down, the miner breaks blocks with a pickaxe. Scrolling back up, he puts the pickaxe away and builds the shaft back, hopping up as each block pops in under him. Which blocks exist depends only on scroll position.
+
+**Caves.** Each layer has its own open pockets where the cards leave ground showing: roots in the dirt, stalactites and webs in the stone, mushrooms, crystals and a pool in the cavern, lava under the campfire.
+
+The breakable secret blocks were removed on 2026-12-20 at Hruday's request.
 
 **Item tooltips.** Project cards show a Terraria-inspired item panel with stack and role. The same information is visible without hovering.
 
@@ -130,7 +134,7 @@ The repository is named Nexus but the product name is SynCode; the site says Syn
 1. Sky and surface with real content, on desktop and phone. Hruday asked for everything to be built in one go, so the look is judged on the finished local site instead of at this step.
 2. Underground, caverns and bottom, with all content.
 3. Accessibility, performance and link checks; Hruday reviews the copy. **The site can launch here (call).**
-4. Pendulum, then breakable blocks, added before launch if there is no deadline.
+4. Pendulum, added before launch if there is no deadline.
 
 ## Launch
 

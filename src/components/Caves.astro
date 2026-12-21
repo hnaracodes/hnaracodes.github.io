@@ -1,0 +1,15 @@
+---
+// Open pockets in the rock around the cards, drawn by scripts/make-art.mjs.
+// The side ones only show where the margins are wide enough to hold them.
+interface Props { layer: 'dirt' | 'stone' | 'cavern' }
+const { layer } = Astro.props;
+const art = (v: 'a' | 'b' | 'c') => `/art/cave-${layer}-${v}.png`;
+---
+<div class="caves" aria-hidden="true">
+  <img class="cave cave-head" src={art('b')} width="208" height="128" alt="" loading="lazy" />
+  <img class="cave cave-foot" src={art('a')} width="320" height="104" alt="" loading="lazy" />
+  <img class="cave cave-slit cave-l" src={art('c')} width="60" height="200" alt="" loading="lazy" />
+  <img class="cave cave-slit cave-r" src={art('c')} width="60" height="200" alt="" loading="lazy" />
+  <img class="cave cave-wide cave-l" src={art('b')} width="208" height="128" alt="" loading="lazy" />
+  <img class="cave cave-wide cave-r" src={art('a')} width="320" height="104" alt="" loading="lazy" />
+</div>

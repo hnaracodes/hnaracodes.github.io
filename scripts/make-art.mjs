@@ -472,16 +472,197 @@ const MINER = [
   );
   cr.save('cracks');
 
-  const loot = new Art(16, 16);
-  const lc = groundColor(RAMP.stone, 120);
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) loot.set(x, y, x === 0 || y === 0 ? '#8d95a2' : x === 15 || y === 15 ? '#3a3d45' : lc(x * 2, y * 2));
-  [[3, 3], [9, 4], [5, 9], [11, 10], [7, 6]].forEach(([x, y]) => {
-    loot.rect(x, y, 3, 3, '#dcae37');
-    loot.set(x, y, '#fff4c9');
-    loot.rect(x, y + 2, 3, 1, '#9a7420');
-  });
-  loot.save('loot');
 }
+
+// ---------- caves ----------
+// Open pockets in the rock around the cards. Each layer gets its own kind:
+// roots in the dirt, stalactites and webs in the stone, mushrooms, crystals
+// and a pool in the cavern, lava at the bottom.
+
+const mix = (a, b, t) => `#${rgb(a).map((v, i) => Math.round(v + (rgb(b)[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+const shade = (hex, k) => mix('#000000', hex, k);
+
+function cave(name, layer, w, h, seed, lobes, furnish) {
+  const ramp = RAMP[layer];
+  const r = rng(seed);
+  const wobble = tileNoise(seed + 1, 5);
+  const wall = groundColor(ramp, 90);
+  // A union of a few wobbly ellipses, snapped to 2px steps so the edges look dug out of blocks.
+  const inside = new Uint8Array(w * h);
+  for (let y = 0; y < h; y += 2)
+    for (let x = 0; x < w; x += 2) {
+      const cx = x + 1;
+      const cy = y + 1;
+      const open = lobes.some(([lx, ly, rx, ry]) => ((cx - lx * w) / (rx * w)) ** 2 + ((cy - ly * h) / (ry * h)) ** 2 < 0.72 + wobble(cx / w, cy / h) * 0.5);
+      if (open) for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) inside[(y + j) * w + x + i] = 1;
+    }
+  for (let x = 0; x < w; x++) inside[x] = inside[(h - 1) * w + x] = 0;
+  for (let y = 0; y < h; y++) inside[y * w] = inside[y * w + w - 1] = 0;
+  const open = (x, y) => x >= 0 && y >= 0 && x < w && y < h && inside[y * w + x] === 1;
+
+  const a = new Art(w, h);
+  const ceilings = [];
+  const floors = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (open(x, y)) {
+        const lip = !open(x, y - 1) || !open(x, y - 2);
+        const side = !open(x - 1, y) || !open(x + 1, y);
+        a.set(x, y, shade(wall(x * 2, y * 2), lip ? 0.26 : side ? 0.33 : 0.42));
+        if (!open(x, y - 1)) ceilings.push([x, y]);
+        if (!open(x, y + 1)) floors.push([x, y]);
+      } else if (open(x, y + 1)) a.set(x, y, ramp[0]); // ceiling rim
+      else if (open(x, y - 1)) a.set(x, y, ramp[3]); // floor ledge catches the light
+      else if (open(x - 1, y) || open(x + 1, y)) a.set(x, y, ramp[0]);
+    }
+  const pick = (list) => list[Math.floor(r() * list.length)];
+  furnish?.({ a, r, open, ceilings, floors, pick, ramp, w, h });
+  a.save(name);
+}
+
+/** Fill the bottom of the pocket with liquid and light the rock above it. */
+function pool(t, depth, deep, surface, glow) {
+  const bottom = Math.max(...t.floors.map(([, y]) => y));
+  const level = bottom - depth;
+  for (let y = 0; y < t.h; y++)
+    for (let x = 0; x < t.w; x++) {
+      if (!t.open(x, y)) continue;
+      if (y >= level) t.a.set(x, y, y === level ? surface : (x + y) % 7 === 0 ? mix(deep, surface, 0.35) : deep);
+      else if (glow && level - y < 10) t.a.set(x, y, mix(rgbHex(t.a, x, y), glow, 0.28 * (1 - (level - y) / 10)));
+    }
+  return level;
+}
+const rgbHex = (art, x, y) => {
+  const i = (y * art.w + x) * 4;
+  return `#${[0, 1, 2].map((k) => art.png.data[i + k].toString(16).padStart(2, '0')).join('')}`;
+};
+
+function hangers(t, count, draw) {
+  const used = new Set();
+  for (let i = 0; i < count * 4 && used.size < count; i++) {
+    const [x, y] = t.pick(t.ceilings);
+    if ([...used].some((u) => Math.abs(u - x) < 4)) continue;
+    used.add(x);
+    draw(x, y);
+  }
+}
+
+function standers(t, count, draw, above = Infinity) {
+  const used = new Set();
+  for (let i = 0; i < count * 6 && used.size < count; i++) {
+    const [x, y] = t.pick(t.floors);
+    if (y >= above || [...used].some((u) => Math.abs(u - x) < 6)) continue;
+    used.add(x);
+    draw(x, y);
+  }
+}
+
+const roots = (t) =>
+  hangers(t, Math.round(t.w / 14), (x, y) => {
+    const len = 3 + Math.floor(t.r() * 9);
+    let rx = x;
+    for (let i = 0; i < len && t.open(rx, y + i); i++) {
+      t.a.set(rx, y + i, i < 2 ? '#8a6240' : '#a8805a');
+      if (t.r() < 0.3) rx += t.r() < 0.5 ? -1 : 1;
+      if (i === 3 && t.r() < 0.5) t.a.set(rx + 1, y + i + 1, '#a8805a');
+    }
+  });
+
+const spikes = (t, colors, count, up) =>
+  (up ? standers : hangers)(t, count, (x, y) => {
+    const len = 4 + Math.floor(t.r() * (up ? 4 : 9));
+    const half = 1 + Math.floor(t.r() * 2);
+    for (let i = 0; i < len; i++) {
+      const wd = Math.max(0, Math.round(half * (1 - i / len)));
+      for (let k = -wd; k <= wd; k++) {
+        const yy = up ? y - i : y + i;
+        if (t.open(x + k, yy)) t.a.set(x + k, yy, k < 0 ? colors[2] : k > 0 ? colors[0] : colors[1]);
+      }
+    }
+  });
+
+function web(t) {
+  // Tuck a cobweb into the highest upper-left corner.
+  const [cx, cy] = t.ceilings.reduce((b, c) => (c[1] + c[0] * 0.4 < b[1] + b[0] * 0.4 ? c : b));
+  const silk = '#b8bdc9';
+  for (const [dx, dy] of [[9, 0], [7, 5], [3, 8], [0, 9]]) t.a.line(cx, cy, cx + dx, cy + dy, silk);
+  for (const k of [3, 6]) t.a.line(cx + k, cy, cx, cy + k, silk);
+  for (let y = 0; y < t.h; y++) for (let x = 0; x < t.w; x++) if (!t.open(x, y) && rgbHex(t.a, x, y) === silk) t.a.set(x, y, null);
+}
+
+function mushroom(t, x, y) {
+  for (let i = 1; i <= 3; i++) t.a.set(x, y - i, '#cfd9f2');
+  t.a.rect(x - 2, y - 5, 5, 2, '#4a7fe0');
+  t.a.rect(x - 1, y - 6, 3, 1, '#4a7fe0');
+  t.a.set(x - 1, y - 6, '#bfe3ff');
+  t.a.set(x - 2, y - 4, '#2c4fa8');
+  t.a.set(x + 2, y - 4, '#2c4fa8');
+}
+
+function glowAround(t, x, y, color, radius) {
+  for (let j = -radius; j <= radius; j++)
+    for (let i = -radius; i <= radius; i++) {
+      const d = Math.hypot(i, j) / radius;
+      if (d < 1 && t.open(x + i, y + j)) t.a.set(x + i, y + j, mix(rgbHex(t.a, x + i, y + j), color, 0.3 * (1 - d)));
+    }
+}
+
+function shard(t, x, y, hgt, colors, down) {
+  for (let i = 0; i < hgt; i++) {
+    const wd = i < hgt - 2 ? 1 : 0;
+    for (let k = -wd; k <= wd; k++) {
+      const yy = down ? y + i : y - i;
+      if (t.open(x + k, yy)) t.a.set(x + k, yy, k < 0 ? colors[2] : k > 0 ? colors[0] : colors[1]);
+    }
+  }
+}
+
+const TEAL = ['#2b7f93', '#55c7d1', '#c5f6f2'];
+const PINK = ['#8a3d86', '#d470c4', '#f9c6ee'];
+
+const furnish = {
+  dirt: (t) => {
+    roots(t);
+    standers(t, Math.round(t.w / 30), (x, y) => {
+      t.a.rect(x - 1, y - 1, 3, 2, RAMP.stone[2]);
+      t.a.set(x - 1, y - 1, RAMP.stone[3]);
+    });
+  },
+  stone: (t) => {
+    spikes(t, RAMP.stone.slice(1), Math.round(t.w / 12), false);
+    spikes(t, RAMP.stone.slice(1), Math.round(t.w / 22), true);
+    if (t.w > 60) web(t);
+  },
+  cavern: (t) => {
+    const level = t.w > 60 ? pool(t, 6, '#24477f', '#7fb7ff', '#4f8fe0') : Infinity;
+    hangers(t, Math.round(t.w / 12), (x, y) => {
+      if (t.r() < 0.35) return shard(t, x, y, 3 + Math.floor(t.r() * 4), t.r() < 0.6 ? TEAL : PINK, true);
+      const len = 4 + Math.floor(t.r() * 10);
+      for (let i = 0; i < len && t.open(x, y + i); i++) t.a.set(x, y + i, i % 3 === 2 ? '#8fdca0' : '#3f8f6e');
+    });
+    standers(t, Math.max(1, Math.round(t.w / 26)), (x, y) => { glowAround(t, x, y - 4, '#4a7fe0', 7); mushroom(t, x, y); }, level);
+    standers(t, Math.max(1, Math.round(t.w / 40)), (x, y) => { shard(t, x - 1, y, 4, TEAL, false); shard(t, x + 1, y, 6, TEAL, false); }, level);
+  },
+  ember: (t) => {
+    const level = pool(t, 8, '#e0642b', '#ffc15c', '#ff8a3c');
+    spikes(t, ['#1f1520', '#3a2433', '#5d3a4a'], Math.round(t.w / 14), false);
+    for (let i = 0; i < t.w / 10; i++) {
+      const [x, y] = t.pick(t.ceilings);
+      const yy = y + 4 + Math.floor(t.r() * Math.max(1, level - y - 6));
+      if (t.open(x, yy) && yy < level) t.a.set(x, yy, t.r() < 0.5 ? '#ffc15c' : '#ff8a3c');
+    }
+  },
+};
+
+const SHAPES = {
+  a: [160, 52, [[0.3, 0.55, 0.26, 0.42], [0.62, 0.5, 0.3, 0.45], [0.86, 0.6, 0.12, 0.3]]],
+  b: [104, 64, [[0.42, 0.5, 0.34, 0.4], [0.7, 0.6, 0.22, 0.3]]],
+  c: [30, 100, [[0.5, 0.35, 0.38, 0.28], [0.45, 0.7, 0.3, 0.24]]],
+};
+let caveSeed = 300;
+for (const layer of ['dirt', 'stone', 'cavern', 'ember'])
+  for (const [variant, [w, h, lobes]] of Object.entries(SHAPES))
+    if (layer !== 'ember' || variant === 'a') cave(`cave-${layer}-${variant}`, layer, w, h, (caveSeed += 17), lobes, furnish[layer]);
 
 // ---------- project illustrations, used until real media is added ----------
 

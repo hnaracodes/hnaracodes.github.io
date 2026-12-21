@@ -131,6 +131,23 @@ describe('digging', () => {
     await close();
   });
 
+  test('scrolling back up builds the shaft back up, then digging resumes', async () => {
+    const { page, close } = await open();
+    const mode = () => page.locator('[data-shaft] canvas').getAttribute('data-mode');
+    await jump(page, 2500);
+    await settle(page);
+    expect(await mode()).toBe('dig');
+    await jump(page, 2000);
+    await settle(page);
+    expect(await mode()).toBe('build');
+    const column = await blocks(page);
+    expect(column.filter((b) => !b.solid && b.y > 800 * 0.6 + 40 && b.y < 800), 'blocks are back below the miner').toEqual([]);
+    await jump(page, 2300);
+    await settle(page);
+    expect(await mode()).toBe('dig');
+    await close();
+  });
+
   test('the shaft is clear at the bottom of the page', async () => {
     const { page, close } = await open();
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
@@ -201,27 +218,49 @@ describe('pendulum', () => {
   });
 });
 
-describe('loot', () => {
-  test('breaks after three presses and shows what was inside', async () => {
-    const { page, close } = await open();
-    const loot = page.locator('[data-loot]').first();
-    const button = loot.getByRole('button');
-    const text = loot.locator('[data-loot-text]');
-    await button.focus();
-    expect((await text.textContent())!.trim()).toBe('');
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter');
-    expect((await text.textContent())!.trim()).toBe('');
-    await page.keyboard.press('Enter');
-    expect((await text.textContent())!.trim().length).toBeGreaterThan(20);
-    expect(await page.evaluate(() => document.activeElement?.matches('[data-loot-text]'))).toBe(true);
+describe('caves', () => {
+  const visibleCaves = (page: Page, scope: string) =>
+    page.locator(`${scope} .cave`).evaluateAll((els, width) =>
+      Promise.all(
+        els
+          .filter((el) => getComputedStyle(el).display !== 'none')
+          .map(async (el) => {
+            const img = el as HTMLImageElement;
+            img.loading = 'eager';
+            await img.decode();
+            const box = img.getBoundingClientRect();
+            return { src: img.getAttribute('src')!, loaded: img.naturalWidth > 0, onScreen: box.right > 0 && box.left < width };
+          }),
+      ), page.viewportSize()!.width);
+
+  test.each([[1280, 800], [1920, 1080], [360, 740]])('every underground layer has its own caves at %ix%i', async (width, height) => {
+    const { page, close } = await open({ viewport: { width, height } });
+    for (const layer of ['dirt', 'stone', 'cavern']) {
+      const caves = await visibleCaves(page, `.layer.${layer}`);
+      expect(caves.length, `${layer} cave count`).toBeGreaterThanOrEqual(width < 600 ? 1 : 2);
+      for (const cave of caves) {
+        expect(cave.src).toContain(`cave-${layer}`);
+        expect(cave.loaded, cave.src).toBe(true);
+        expect(cave.onScreen, cave.src).toBe(true);
+      }
+    }
+    const lava = await visibleCaves(page, '.bedrock');
+    expect(lava.map((c) => c.src)).toEqual(['/art/cave-ember-a.png']);
     await close();
   });
 
-  test('is hidden without JavaScript, along with the pendulum', async () => {
+  test('there are no hidden secrets left to find', async () => {
+    const { page, close } = await open();
+    expect(await page.locator('[data-loot]').count()).toBe(0);
+    expect(await page.locator('body').innerText()).not.toMatch(/secret/i);
+    await close();
+  });
+});
+
+describe('pendulum without JavaScript', () => {
+  test('is hidden', async () => {
     const { page, close } = await open({ javaScriptEnabled: false });
-    expect(await page.locator('[data-loot]').count()).toBe(3);
-    for (const el of await page.locator('[data-loot], [data-pendulum]').all()) expect(await el.isVisible()).toBe(false);
+    expect(await page.locator('[data-pendulum]').isVisible()).toBe(false);
     await close();
   });
 });

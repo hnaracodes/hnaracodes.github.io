@@ -1,6 +1,7 @@
 // The page ships with the shaft already dug. This covers the part you haven't
 // reached with blocks that match the ground around them, then breaks them.
-import { crackStage, minerY } from '../lib/dig';
+// Scroll back up and the miner puts the pickaxe away and builds them back.
+import { blockLook, crackStage, minerY, modeFor, PLACE_TIME, placeScale, type Mode } from '../lib/dig';
 
 const ART = ['dirt', 'stone', 'cavern', 'stone-edge', 'cavern-edge', 'ember-edge', 'grass', 'cracks', 'miner', 'pickaxe'] as const;
 type ArtName = (typeof ART)[number];
@@ -9,6 +10,8 @@ const DEBRIS: Record<string, string[]> = {
   stone: ['#454953', '#646a75', '#777e8a'],
   cavern: ['#2d2645', '#483e6c', '#55c7d1'],
 };
+const DUST = ['#d8d2c4', '#b9b2a3', '#efe9dc'];
+const HOP_TIME = 0.24;
 const GRASS_RISE = 14;
 const EDGE_RISE = 47;
 
@@ -59,6 +62,11 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
   let chips: Chip[] = [];
   let feet = NaN;
   let lastDepth = NaN;
+  let lastTarget = NaN;
+  let mode: Mode = 'dig';
+  let now = 0;
+  let hopStart = -1;
+  const placed = new Map<string, number>(); // "row,col" -> when it went back in, for the pop-in
   let lastTime = 0;
   let frame = 0;
 
@@ -86,6 +94,9 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     }
     feet = NaN;
     lastDepth = NaN;
+    lastTarget = NaN;
+    hopStart = -1;
+    placed.clear();
     chips = [];
     request();
   }
@@ -96,6 +107,7 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     depth >= view.depth ? 3 : crackStage(row * view.block, depth, view.block * breakPoint(row, col)); // the last row can be a partial one
   const layerAt = (y: number) => layers.reduce((a, l) => (l.top <= y ? l : a), layers[0]);
 
+  /** Rock chips for blocks broken on the way down. */
   function burst(from: number, to: number) {
     const { block, cols, ground } = view;
     for (let row = Math.floor(from / block); row <= Math.floor(to / block); row++) {
@@ -113,24 +125,47 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     }
   }
 
+  /** Blocks put back on the way up: each pops in with a puff of dust. */
+  function place(from: number, to: number) {
+    const { block, cols, ground } = view;
+    for (let row = Math.floor(to / block); row <= Math.floor(from / block); row++) {
+      for (let col = 0; col < cols; col++) {
+        if (stage(row, col, from) !== 3 || stage(row, col, to) === 3) continue;
+        placed.set(`${row},${col}`, now);
+        const y = ground + row * block;
+        for (let i = 0; i < 2 && chips.length < 60; i++) {
+          chips.push({
+            x: (col + Math.random()) * block, y, vx: (Math.random() - 0.5) * 90, vy: -50 - Math.random() * 70,
+            life: 0.3, size: 4, color: DUST[i % DUST.length],
+          });
+        }
+      }
+    }
+  }
+
   function drawBlocks(depth: number, top: number) {
     const { block, cols, ground, h, w, left } = view;
     const end = ground + view.depth;
     const first = Math.max(Math.floor(depth / block), Math.floor((top - ground) / block), 0);
     const last = Math.min(Math.ceil((top + h - ground) / block), Math.ceil(view.depth / block));
-    const standing: { x: number; y: number; stage: number }[] = [];
+    const standing: { x: number; y: number; cracks: number }[] = [];
 
     ctx.save();
     ctx.beginPath();
     for (let row = first; row < last; row++) {
       for (let col = 0; col < cols; col++) {
-        const s = stage(row, col, depth);
-        if (s === 3) continue;
+        const look = blockLook(stage(row, col, depth), mode);
+        if (!look.shown) continue;
         const x = col * block;
         const y = ground + row * block;
         const rise = row === 0 ? GRASS_RISE : 0;
-        ctx.rect(x, y - rise, block, Math.min(block, end - y) + rise);
-        if (s > 0) standing.push({ x, y, stage: s });
+        const key = `${row},${col}`;
+        const at = placed.get(key);
+        const k = at === undefined ? 1 : placeScale(now - at);
+        const size = block * k;
+        const height = Math.min(block, end - y) + rise;
+        ctx.rect(x + (block - size) / 2, y - rise + (height - height * k) / 2, size, height * k);
+        if (look.cracks) standing.push({ x, y, cracks: look.cracks });
       }
     }
     ctx.clip();
@@ -147,16 +182,36 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     paint('grass', ground - GRASS_RISE, 44);
     ctx.restore();
 
-    for (const b of standing) ctx.drawImage(art.cracks, (b.stage - 1) * 16, 0, 16, 16, b.x, b.y, block, block);
+    for (const b of standing) ctx.drawImage(art.cracks, (b.cracks - 1) * 16, 0, 16, 16, b.x, b.y, block, block);
   }
 
   function drawMiner(depth: number) {
     const { zoom, w } = view;
     const x = Math.round(Math.max(2, Math.min(w / 2 - 7 * zoom, w - 24.5 * zoom))); // keep the pickaxe inside the shaft
-    const y = Math.round(feet - 22 * zoom);
+    const t = hopStart < 0 ? 1 : (now - hopStart) / HOP_TIME;
+    const lift = t < 1 ? Math.sin(t * Math.PI) * 6 * zoom : 0;
+    const y = Math.round(feet - 22 * zoom - lift);
     const working = depth > 0 && depth < view.depth;
     const swing = working ? 0.5 - 0.5 * Math.cos((depth / view.block) * Math.PI * 2) : 0;
     ctx.drawImage(art.miner, x, y, 14 * zoom, 22 * zoom);
+    if (mode === 'build' && working) {
+      // Pickaxe away, holding the next block of whatever layer he's in.
+      const [dark, mid, light] = DEBRIS[layerAt(feet + 1).name] ?? DEBRIS.dirt;
+      const bx = Math.round(x + 9 * zoom);
+      const by = Math.round(y + (10 + 3 * swing) * zoom);
+      const s = 5 * zoom;
+      ctx.fillStyle = '#1b1526';
+      ctx.fillRect(bx - zoom, by - zoom, s + 2 * zoom, s + 2 * zoom);
+      ctx.fillStyle = mid;
+      ctx.fillRect(bx, by, s, s);
+      ctx.fillStyle = light;
+      ctx.fillRect(bx, by, s, zoom);
+      ctx.fillRect(bx, by, zoom, s);
+      ctx.fillStyle = dark;
+      ctx.fillRect(bx, by + s - zoom, s, zoom);
+      ctx.fillRect(bx + s - zoom, by, zoom, s);
+      return;
+    }
     ctx.save();
     ctx.translate(x + 10.5 * zoom, y + 12.5 * zoom);
     ctx.rotate(-0.55 + swing * 1.75);
@@ -168,6 +223,7 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     frame = 0;
     const dt = Math.min(0.05, Math.max(0, (time - lastTime) / 1000));
     lastTime = time;
+    now = time / 1000;
     const { ground, block, dpr, h, shaftTop, floor } = view;
     const depth = minerY({ scrollY, viewportH: h, shaftTop: ground, shaftH: view.depth });
     const target = depth >= view.depth ? floor : ground + Math.floor(depth / block) * block;
@@ -176,8 +232,15 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     else feet += (target - feet) * (1 - Math.exp(-dt * 20));
     if (Math.abs(target - feet) < 0.5) feet = target;
 
-    if (depth > lastDepth && depth - lastDepth < h * 0.8) burst(lastDepth, depth);
+    mode = modeFor(mode, lastDepth, depth);
+    canvas.dataset.mode = mode;
+    const near = Math.abs(depth - lastDepth) < h * 0.8; // no effects for a jump across the page
+    if (depth > lastDepth && near) burst(lastDepth, depth);
+    if (depth < lastDepth && near) place(lastDepth, depth);
+    if (mode === 'build' && target < lastTarget && Math.abs(target - feet) < h) hopStart = now; // hop up onto the new block
     lastDepth = depth;
+    lastTarget = target;
+    for (const [key, at] of placed) if (now - at >= PLACE_TIME) placed.delete(key);
 
     const top = Math.max(shaftTop, Math.min(scrollY, floor - h));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -195,7 +258,8 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
       ctx.fillStyle = c.color;
       ctx.fillRect(Math.round(c.x), Math.round(c.y), c.size, c.size);
     }
-    if (chips.length || feet !== target) request();
+    const hopping = hopStart >= 0 && now - hopStart < HOP_TIME;
+    if (chips.length || feet !== target || placed.size || hopping) request();
   }
 
   function request() {

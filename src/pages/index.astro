@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import Caves from '../components/Caves.astro';
 import Contact from '../components/Contact.astro';
 import ExperienceList from '../components/ExperienceList.astro';
 import Hotbar from '../components/Hotbar.astro';
-import LootBlock from '../components/LootBlock.astro';
 import Pendulum from '../components/Pendulum.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ResearchCard from '../components/ResearchCard.astro';
@@ -18,17 +18,19 @@ import { projects, research } from '../data/site';
   <main class="world" data-world>
     <section id="projects" class="layer dirt" aria-labelledby="projects-title">
       <div class="grass" aria-hidden="true"></div>
+      <Caves layer="dirt" />
       <div class="wall dirt-wall" aria-hidden="true"><i class="torch" style="top: 30%"></i><i class="torch" style="top: 78%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="projects-title">Things I've shipped</h2><LootBlock text="You found a secret. Every texture on this page is drawn by one script, pixel by pixel." /></div>
+        <div class="layer-head"><h2 class="sign" id="projects-title">Things I've shipped</h2></div>
         <div class="stack">{projects.map((project) => <ProjectCard project={project} />)}</div>
       </div>
     </section>
 
     <section id="experience" class="layer stone" aria-labelledby="experience-title">
+      <Caves layer="stone" />
       <div class="wall stone-wall" aria-hidden="true"><i class="torch" style="top: 24%"></i><i class="torch" style="top: 74%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="experience-title">Teams I build with</h2><LootBlock text="You found a secret. Scroll up and the blocks grow back, because the miner only follows where you are on the page." /></div>
+        <div class="layer-head"><h2 class="sign" id="experience-title">Teams I build with</h2></div>
         <ExperienceList />
         <Skills />
         <img class="decor fossil" src="/art/fossil.png" width="60" height="60" alt="" loading="lazy" />
@@ -36,9 +38,10 @@ import { projects, research } from '../data/site';
     </section>
 
     <section id="research" class="layer cavern" aria-labelledby="research-title">
+      <Caves layer="cavern" />
       <div class="wall cavern-wall" aria-hidden="true"><i class="torch" style="top: 18%"></i><i class="torch" style="top: 52%"></i><i class="torch" style="top: 86%"></i></div>
       <div class="wrap">
-        <div class="layer-head"><h2 class="sign" id="research-title">What I research</h2><LootBlock text="You found a secret. The pendulums below take 240 physics steps for every second you watch." /></div>
+        <div class="layer-head"><h2 class="sign" id="research-title">What I research</h2></div>
         <div class="papers">
           {research.map((item) => <ResearchCard item={item}>{item.id === 'chaos' && <Pendulum />}</ResearchCard>)}
         </div>
@@ -50,6 +53,7 @@ import { projects, research } from '../data/site';
     <div class="shaft" data-shaft aria-hidden="true"><img class="miner" src="/art/miner.png" width="28" height="44" alt="" /></div>
   </main>
   <footer class="bedrock">
+    <img class="cave cave-lava" src="/art/cave-ember-a.png" width="320" height="104" alt="" loading="lazy" />
     <div class="wrap">
       <p>Inspired by Terraria, a game I like a lot. All the art here is original.</p>
       <p><a href="#top">Back to the surface</a></p>
