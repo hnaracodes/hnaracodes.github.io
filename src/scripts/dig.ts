@@ -12,6 +12,8 @@ const DEBRIS: Record<string, string[]> = {
 };
 const DUST = ['#d8d2c4', '#b9b2a3', '#efe9dc'];
 const HOP_TIME = 0.24;
+const TAP_EVERY = 3; // seconds between idle taps while waiting at the surface
+const TAP_TIME = 0.45;
 const GRASS_RISE = 14;
 const EDGE_RISE = 47;
 
@@ -66,6 +68,7 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
   let mode: Mode = 'dig';
   let now = 0;
   let hopStart = -1;
+  let tapTimer = 0;
   const placed = new Map<string, number>(); // "row,col" -> when it went back in, for the pop-in
   let lastTime = 0;
   let frame = 0;
@@ -180,6 +183,12 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     });
     layers.slice(1).forEach((l) => paint(`${l.name}-edge` as ArtName, l.top - EDGE_RISE, EDGE_RISE));
     paint('grass', ground - GRASS_RISE, 44);
+    if (root.dataset.sky === 'night') {
+      ctx.globalCompositeOperation = 'source-atop'; // darken the blades, not the sky between them
+      ctx.fillStyle = 'rgb(0 0 0 / 0.45)'; // match the CSS dimming on the rest of the grass
+      ctx.fillRect(0, ground - GRASS_RISE, w, 44);
+      ctx.globalCompositeOperation = 'source-over';
+    }
     ctx.restore();
 
     for (const b of standing) ctx.drawImage(art.cracks, (b.cracks - 1) * 16, 0, 16, 16, b.x, b.y, block, block);
@@ -192,7 +201,9 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     const lift = t < 1 ? Math.sin(t * Math.PI) * 6 * zoom : 0;
     const y = Math.round(feet - 22 * zoom - lift);
     const working = depth > 0 && depth < view.depth;
-    const swing = working ? 0.5 - 0.5 * Math.cos((depth / view.block) * Math.PI * 2) : 0;
+    const tap = now % TAP_EVERY;
+    const idle = depth === 0 && tap < TAP_TIME ? 0.45 * Math.sin((tap / TAP_TIME) * Math.PI) : 0;
+    const swing = working ? 0.5 - 0.5 * Math.cos((depth / view.block) * Math.PI * 2) : idle;
     ctx.drawImage(art.miner, x, y, 14 * zoom, 22 * zoom);
     if (mode === 'build' && working) {
       // Pickaxe away, holding the next block of whatever layer he's in.
@@ -260,6 +271,13 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
     }
     const hopping = hopStart >= 0 && now - hopStart < HOP_TIME;
     if (chips.length || feet !== target || placed.size || hopping) request();
+    // Waiting at the surface: wake up for a tap every few seconds, and sleep in between.
+    clearTimeout(tapTimer);
+    if (depth === 0) {
+      const tap = now % TAP_EVERY;
+      if (tap < TAP_TIME) request();
+      else tapTimer = window.setTimeout(request, (TAP_EVERY - tap) * 1000);
+    }
   }
 
   function request() {
@@ -275,6 +293,8 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
   shaft.append(canvas);
   root.classList.add('digging');
   const resized = new ResizeObserver(measure);
+  const nightfall = new MutationObserver(request);
+  nightfall.observe(root, { attributeFilter: ['data-sky'] });
   resized.observe(world);
   addEventListener('resize', measure, { signal });
   addEventListener('scroll', onScroll, { signal, passive: true });
@@ -282,7 +302,9 @@ function start(art: Record<ArtName, HTMLImageElement>, signal: AbortSignal) {
 
   signal.addEventListener('abort', () => {
     resized.disconnect();
+    nightfall.disconnect();
     cancelAnimationFrame(frame);
+    clearTimeout(tapTimer);
     canvas.remove();
     root.classList.remove('digging');
     scenery.forEach((el) => el.style.removeProperty('transform'));

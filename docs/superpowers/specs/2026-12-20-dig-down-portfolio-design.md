@@ -151,3 +151,16 @@ Hruday supplies a resume PDF without a phone number and with "blood-flow", "onli
 ## Left to the builder
 
 Exact palette, fonts, tile size, sprite details, hidden block contents, animation timing and component structure.
+
+## Day, night and a living sky (added 2026-12-20)
+
+**Why.** The hero was a still picture, and the site needed a dark theme. In this world the dark theme is night.
+
+**Decided by Hruday.** The sky follows the visitor's local time, and there is a manual switch.
+
+**Calls made while building (correct any of these):**
+- Night runs from 7pm to 6am local time. The page rechecks every minute.
+- The switch is a sun/moon slot at the end of the hotbar on desktop, and a button in the corner of the sky on phones, where the hotbar has no room. A manual choice lasts until the tab is closed; the next visit follows the clock again.
+- Night is mostly the sky, because the underground is already dark: moon, twinkling stars, fireflies, darker hills and trees, a glowing cabin window, a bat instead of the bird.
+- Light animations, at all times of day: clouds drift, smoke rises from the chimney, trees sway, a bird or bat crosses now and then, and the miner taps his pickaxe while waiting at the surface. With reduced motion, everything holds still.
+- Without JavaScript, the sky stays as day.

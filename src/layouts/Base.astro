@@ -32,6 +32,14 @@ const image = new URL('/social.png', Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Night from 7pm to 6am on the visitor's clock, unless they flipped the switch this visit.
+      // src/lib/sky.ts holds the same hours for the switch.
+      (function () {
+        var chosen = null;
+        try { chosen = sessionStorage.getItem('sky'); } catch (e) {}
+        var h = new Date().getHours();
+        document.documentElement.dataset.sky = chosen === 'day' || chosen === 'night' ? chosen : h >= 6 && h < 19 ? 'day' : 'night';
+      })();
       // If the digging script never arrives, show the finished shaft.
       setTimeout(function () { var c = document.documentElement.classList; if (!c.contains('digging')) c.add('dug'); }, 4000);
     </script>

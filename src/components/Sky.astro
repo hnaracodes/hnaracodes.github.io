@@ -1,19 +1,35 @@
 ---
 import { site } from '../data/site';
 import { resume } from '../lib/media';
+
+// Where the fireflies hover at night: left %, height above the grass, seconds per loop, start offset.
+const fireflies = [[12, 70, 7, -1], [27, 120, 9, -4], [41, 60, 8, -2], [55, 140, 10, -6], [66, 90, 7.5, -3], [79, 170, 9.5, -5], [90, 75, 8.5, -7]];
 ---
 <header class="sky" id="top">
   <div class="scenery" aria-hidden="true">
+    <div class="nightfall"></div>
+    <div class="stars stars-a"></div>
+    <div class="stars stars-b"></div>
     <img class="sun" src="/art/sun.png" width="120" height="120" alt="" />
+    <img class="moon" src="/art/moon.png" width="120" height="120" alt="" />
     <img class="cloud cloud-1" src="/art/cloud-a.png" width="288" height="104" alt="" />
     <img class="cloud cloud-2" src="/art/cloud-b.png" width="184" height="72" alt="" />
     <img class="cloud cloud-3" src="/art/cloud-a.png" width="216" height="78" alt="" />
+    <div class="flyer"></div>
     <div class="hills hills-far" data-parallax="0.12"></div>
     <div class="hills hills-near" data-parallax="0.06"></div>
     <img class="tree tree-1" src="/art/tree-a.png" width="162" height="234" alt="" />
-    <img class="cabin" src="/art/cabin.png" width="192" height="150" alt="" />
+    <div class="homestead">
+      <img class="cabin" src="/art/cabin.png" width="192" height="150" alt="" />
+      <i class="window-glow"></i>
+      <i class="puff"></i><i class="puff"></i><i class="puff"></i>
+    </div>
     <img class="tree tree-2" src="/art/tree-b.png" width="126" height="180" alt="" />
+    {fireflies.map(([x, y, t, d]) => <i class="firefly" style={`--x: ${x}%; --y: ${y}px; --t: ${t}s; --d: ${d}s`}></i>)}
   </div>
+  <button class="button sky-switch needs-js" type="button" data-sky-toggle aria-label="Switch to night sky">
+    <img src="/art/icon-night.png" width="32" height="32" alt="" />
+  </button>
   <div class="wrap hero">
     <h1>{site.name}</h1>
     <p class="intro">{site.intro}</p>

@@ -81,7 +81,32 @@ a.button-main:hover { background: #fff; color: var(--ink); }
 .hills-far { bottom: 0; height: 336px; background-image: url(/art/hills-far.png); background-size: 1024px 336px; }
 .hills-near { bottom: 0; height: 192px; background-image: url(/art/hills-near.png); background-size: 768px 192px; }
 .tree-1 { right: 24%; bottom: 0; }
-.cabin { right: 9%; bottom: 0; }
+.homestead { right: 9%; bottom: 0; width: 192px; height: 150px; }
+.homestead > * { position: absolute; }
+.cabin { inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+/* The chimney sits at 72-83% across the cabin art and the window at 58-75%. */
+.puff { left: calc(77% - 5px); top: -6px; width: 10px; height: 10px; background: #eef0f5; box-shadow: inset -3px -3px #c3c8d4; opacity: 0; }
+.window-glow { left: 44%; top: 46%; width: 44%; height: 50%; background: radial-gradient(closest-side, rgb(255 214 120 / 0.6), transparent); opacity: 0; }
+
+/* ---------- night ---------- */
+.nightfall { inset: 0; background: linear-gradient(#0b1030, #18204a 45%, #2c3766 88%); opacity: 0; }
+.stars { inset: 0 0 30%; background: url(/art/stars-a.png) 0 0 / 640px 400px; opacity: 0; }
+.stars-b { background-image: url(/art/stars-b.png); background-position: 210px 130px; }
+.moon { right: 8%; top: 13%; opacity: 0; }
+.flyer { top: 30%; left: 0; width: 30px; height: 24px; background: url(/art/bird.png) 0 0 / 60px 24px; display: none; }
+.firefly { left: var(--x); bottom: var(--y); width: 4px; height: 4px; background: #e4ff8f; box-shadow: 0 0 6px 2px rgb(210 255 120 / 0.55); opacity: 0; }
+[data-sky='night'] .sky { color: var(--text); }
+[data-sky='night'] :is(.nightfall, .stars, .moon, .window-glow) { opacity: 1; }
+[data-sky='night'] .firefly { opacity: 0.85; }
+[data-sky='night'] .sun { opacity: 0; }
+[data-sky='night'] .cloud { filter: brightness(0.42) saturate(0.7); }
+[data-sky='night'] .hills { filter: brightness(0.38) saturate(0.75); }
+[data-sky='night'] :is(.tree, .cabin) { filter: brightness(0.5) saturate(0.8); }
+[data-sky='night'] .grass { filter: brightness(0.55) saturate(0.8); }
+[data-sky='night'] .puff { background: #8d93a8; box-shadow: inset -3px -3px #6b7086; }
+[data-sky='night'] .flyer { background-image: url(/art/bat.png); }
+.sky-switch { display: none; }
+button.slot { font-family: var(--display); font-size: 1.1875rem; line-height: 1.05; }
 .tree-2 { right: 2%; bottom: 0; }
 
 /* ---------- ground ---------- */
@@ -249,7 +274,12 @@ button.button-main:hover { background: #fff; }
   .hero { padding: 64px 8px 0; }
   .intro { margin-top: 22px; }
   .cloud-1 { right: -190px; top: 22%; } .cloud-2, .cloud-3 { display: none; } .sun { right: 7%; top: 4%; width: 90px; height: 90px; }
-  .cabin { right: 2%; width: 128px; height: 100px; }
+  .homestead { right: 2%; width: 128px; height: 100px; }
+  .hotbar .sky-slot { display: none; }
+  .js .sky-switch { display: grid; place-items: center; position: absolute; z-index: 3; top: 14px; right: 14px; width: 52px; height: 52px; padding: 0; }
+  .sky-switch img { width: 32px; height: 32px; image-rendering: pixelated; }
+  .sun, .moon { top: 80px; }
+  .moon { right: 7%; width: 90px; height: 90px; }
   .tree-1 { right: 36%; width: 108px; height: 156px; }
   .tree-2 { display: none; }
   .layer:not(.ember) { padding-block: 48px 160px; }
@@ -267,3 +297,35 @@ button.button-main:hover { background: #fff; }
   .fossil { bottom: -76px; }
 }
 @media (max-width: 640px) { @keyframes burn { 50% { background-position-x: -56px; } } }
+
+/* ---------- a living sky ---------- */
+/* Everything here holds still for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.nightfall, .stars, .sun, .moon, .window-glow, .firefly) { transition: opacity 0.8s; }
+  :is(.cloud, .hills, .tree, .cabin, .grass) { transition: filter 0.8s; }
+  .cloud { left: 0; right: auto; animation: drift var(--t) linear var(--d) infinite; }
+  .cloud-1 { --t: 150s; --d: -40s; }
+  .cloud-2 { --t: 190s; --d: -120s; }
+  .cloud-3 { --t: 230s; --d: -170s; }
+  .tree { transform-origin: 50% 100%; animation: sway 5s steps(5) infinite alternate; }
+  .tree-2 { animation-delay: -2.5s; }
+  .puff { animation: smoke 4.2s steps(14) infinite; }
+  .puff:nth-of-type(3) { animation-delay: -1.4s; }
+  .puff:nth-of-type(4) { animation-delay: -2.8s; }
+  .flyer { display: block; animation: fly 34s linear -6s infinite, flap 0.4s steps(1) infinite; }
+  [data-sky='night'] .stars-a { animation: twinkle 3.2s steps(1) infinite; }
+  [data-sky='night'] .stars-b { animation: twinkle 3.2s steps(1) -1.6s infinite; }
+  [data-sky='night'] .firefly { animation: firefly var(--t) ease-in-out var(--d) infinite; }
+}
+@keyframes drift { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+@keyframes sway { from { transform: skewX(-1.2deg); } to { transform: skewX(1.2deg); } }
+@keyframes smoke { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translate(14px, -64px) scale(1.6); opacity: 0; } }
+@keyframes fly { 0% { transform: translate(-60px, 0); } 30% { transform: translate(35vw, -24px); } 55% { transform: translate(70vw, 6px); } 75%, 100% { transform: translate(calc(100vw + 60px), -10px); } }
+@keyframes flap { 50% { background-position-x: -30px; } }
+@keyframes twinkle { 50% { opacity: 0.35; } }
+@keyframes firefly {
+  0%, 100% { transform: translate(0, 0); opacity: 0; }
+  25% { opacity: 0.9; }
+  50% { transform: translate(14px, -20px); opacity: 0.25; }
+  75% { transform: translate(-8px, -34px); opacity: 0.9; }
+}

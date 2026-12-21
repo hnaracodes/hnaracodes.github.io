@@ -279,6 +279,41 @@ for (const [name, ramp] of Object.entries(RAMP)) {
   sun.blob(12.5, 12.5, 6, 6, '#fff4c9');
   sun.save('sun');
 
+  // Night: a moon with craters, two star fields that twinkle in turn.
+  const moon = new Art(30, 30);
+  moon.blob(14.5, 14.5, 14, 14, '#c9d3ee');
+  moon.blob(14.5, 14.5, 12, 12, '#eef2ff');
+  [[10, 10, 3, '#d3dbf2'], [19, 16, 2.4, '#d3dbf2'], [12, 20, 1.8, '#d3dbf2'], [20, 8, 1.4, '#dfe5f8']].forEach(([x, y, rr, col]) => moon.blob(x, y, rr, rr, col));
+  moon.save('moon');
+
+  for (const [name, seed] of [['stars-a', 61], ['stars-b', 62]]) {
+    const st = new Art(320, 200);
+    const r = rng(seed);
+    for (let i = 0; i < 46; i++) {
+      const x = Math.floor(r() * 320);
+      const y = Math.floor(r() * 200);
+      const color = r() < 0.7 ? '#ffffff' : r() < 0.5 ? '#cfe0ff' : '#ffe9a0';
+      st.set(x, y, color);
+      if (r() < 0.18) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => st.set(x + dx, y + dy, '#8fa6d8'));
+    }
+    st.save(name);
+  }
+
+  // A bird by day and a bat by night, two wing frames side by side.
+  const flyer = (name, body, wing, tip) => {
+    const f = new Art(20, 8);
+    [0, 1].forEach((n) => {
+      const x = n * 10;
+      f.rect(x + 4, 4, 3, 2, body);
+      f.set(x + 7, 4, body);
+      if (n === 0) { f.line(x + 1, 1, x + 4, 4, wing); f.line(x + 9, 1, x + 6, 4, wing); f.set(x + 1, 1, tip); f.set(x + 9, 1, tip); }
+      else { f.line(x + 1, 6, x + 4, 5, wing); f.line(x + 9, 6, x + 6, 5, wing); f.set(x + 1, 6, tip); f.set(x + 9, 6, tip); }
+    });
+    f.save(name);
+  };
+  flyer('bird', '#2b3145', '#2b3145', '#454953');
+  flyer('bat', '#2a1f3d', '#3f2d5c', '#5a4380');
+
   const c = new Art(64, 50);
   c.rect(8, 22, 48, 28, '#9a6a3f');
   for (let y = 22; y < 50; y += 5) c.rect(8, y, 48, 1, '#7a4f2d');
@@ -362,6 +397,17 @@ const MINER = [
     i.outline();
     i.save(`icon-${name}`);
   };
+  icon('day', (i) => {
+    i.blob(7.5, 7.5, 4.2, 4.2, '#ffd75e');
+    i.blob(6.5, 6.5, 2, 2, '#fff4c9');
+    [[7, 0], [7, 14], [0, 7], [14, 7], [2, 2], [12, 2], [2, 12], [12, 12]].forEach(([x, y]) => i.rect(x, y, 2, 2, '#ffd75e'));
+  });
+  icon('night', (i) => {
+    i.blob(7.5, 7.5, 6, 6, '#eef2ff');
+    i.blob(10.5, 5.5, 5, 5, null);
+    i.set(4, 9, '#c9d3ee');
+    i.set(6, 12, '#c9d3ee');
+  });
   icon('projects', (i) => i.sprite(['...CCCC.......', '..CCCCCCC.....', '.....cCCCC....', '......WcCCC...', '.....WwwcCCC..', '....Ww...cCC..', '...Ww.....cC..', '..Ww......cC..', '.Ww........c..', 'Ww............', 'w.............'], P, 1, 2));
   icon('experience', (i) => {
     i.rect(2, 5, 12, 9, '#a06a3c');

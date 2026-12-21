@@ -38,6 +38,7 @@ for (const [name, viewport] of Object.entries(sizes)) {
           expect(b.x).toBeGreaterThanOrEqual(0);
         }
         for (const label of await page.locator('.slot > span').all()) {
+          if (!(await label.isVisible())) continue; // the sky switch leaves the hotbar on phones and without JavaScript
           const fits = await label.evaluate((el) => el.getBoundingClientRect().width <= el.closest('.slot')!.clientWidth - 4);
           expect(fits, `${await label.textContent()} fits its slot`).toBe(true);
         }
