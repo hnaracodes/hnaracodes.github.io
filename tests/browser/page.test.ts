@@ -61,6 +61,24 @@ test('marks the resume as missing until the PDF is added', async () => {
   await close();
 });
 
+test('the SynCode card plays the real recording, with a poster', async () => {
+  const { page, close } = await open({ viewport: sizes.desktop });
+  const video = page.locator('video');
+  expect(await video.count()).toBe(1);
+  expect(await video.getAttribute('poster')).toBe('/media/syncode-poster.jpg');
+  expect(await page.locator('video source').getAttribute('src')).toBe('/media/syncode.mp4');
+  expect(await page.getByText('Recording coming soon').count()).toBe(0);
+  for (const path of ['/media/syncode.mp4', '/media/syncode-poster.jpg']) {
+    const r = await page.request.get(new URL(path, process.env.SITE_URL!).href);
+    expect(r.status(), path).toBe(200);
+  }
+  await video.scrollIntoViewIfNeeded();
+  await video.evaluate((v: HTMLVideoElement) => v.play());
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 8000 }).toBeGreaterThan(0.5);
+  expect(await video.evaluate((v: HTMLVideoElement) => [v.videoWidth, v.videoHeight])).toEqual([1600, 900]);
+  await close();
+});
+
 for (const [name, viewport] of Object.entries(sizes)) {
   test(`meets WCAG A and AA checks on ${name}`, async () => {
     const { page, close } = await open({ viewport, reducedMotion: 'reduce' });
